@@ -1,0 +1,42 @@
+{
+  "film_sha256": "cfc29514007d5e04fe218e3b7fdae7dd581bde39e2516eb1cb19e035d49cbaf4",
+  "silent_sha256": "e76fe1bc875cb2216d8be260c136e8c98ca029b07c1f3145147fec4f5d60a923",
+  "identical_h264": "SHA256=28cbb129392dd910adee6c693ed089c229709594aa6532c212f4ca40c757fd90",
+  "duration_seconds": 300.0,
+  "size": [
+    1600,
+    900
+  ],
+  "fps": 30,
+  "frames": 9000,
+  "audio_seconds_decoded": 300.0107029478458,
+  "silent_full_decode": true,
+  "subtitle_cues": 64,
+  "speech_min_segment_correlation": 0.9611168705017366,
+  "caption_visible_frames": 7976,
+  "case_frame_grid_and_pixels_checked": 2790,
+  "maximum_state_band_error": 12.0,
+  "original_speed_grid_lengths": {
+    "fall-19": 100,
+    "adl-35": 283,
+    "fall-27": 92,
+    "adl-14": 234
+  },
+  "original_speed_alert_ticks": {
+    "fall-19": 7,
+    "adl-35": 0,
+    "fall-27": 3,
+    "adl-14": 2
+  },
+  "selected_case_ids": [
+    "adl-14",
+    "adl-35",
+    "fall-03",
+    "fall-19",
+    "fall-20",
+    "fall-21",
+    "fall-23",
+    "fall-27"
+  ],
+  "no_train_or_test_inference": true
+}

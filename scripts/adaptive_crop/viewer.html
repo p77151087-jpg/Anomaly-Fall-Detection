@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自適應裁切與骨架品質 · 逐幀對照</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#091421;--card:#122537;--quiet:#adbed0;--blue:#80ccff;--mint:#6eefce}
+body{margin:0;background:#07111b;color:#f1f7fd;font:16px/1.55 "Microsoft JhengHei",sans-serif}
+main{width:min(1480px,97%);margin:auto;padding:18px 0 26px}
+header,nav,.tools,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:14px}
+h1{font-size:clamp(19px,2vw,26px);line-height:1.25;margin:0}
+b{color:var(--mint)}p{margin:0}
+button,select,a{font:inherit;font-weight:600;color:#dceaf9;border-radius:8px;padding:6px 12px;border:1px solid #294561;cursor:pointer;text-decoration:none;background:var(--card)}
+button[aria-pressed=true],button:hover,select:hover,a:hover{background:var(--blue);color:#081a2b}
+nav{margin-bottom:12px}
+article{display:grid;grid-template-columns:minmax(0,1fr) 324px;gap:15px}
+video{width:100%;aspect-ratio:2/1;display:block;background:var(--ink);border-radius:10px}
+aside{border-radius:10px;background:var(--card);padding:16px;display:flex;flex-direction:column;gap:14px}
+.small{font-size:14px;color:var(--quiet)}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;align-items:end}
+#stats b{display:block;white-space:nowrap;font-size:16px;color:#fff}
+#marks{display:flex;gap:7px;flex-wrap:wrap}
+#marks button{background:#071421;padding:5px 11px;color:var(--blue)}
+#marks button[aria-pressed=true]{background:var(--mint);color:#0a1b28}
+#note{border-top:1px solid #335067;padding-top:12px}
+.tools{margin-top:12px}
+.tools input{flex:1;min-width:96px;accent-color:var(--mint)}
+#pos{font-variant-numeric:tabular-nums}
+footer{margin-top:18px;justify-content:space-between}
+footer div{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:1050px){article{grid-template-columns:1fr}aside{gap:9px}#stats{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:600px){#stats{grid-template-columns:1fr 1fr}.tools{gap:5px}button,select,a{padding:4px 7px}nav{gap:6px}.tools input{order:5;flex-basis:100%}}
+</style>
+<main>
+<header><h1>自適應裁切與骨架品質 <span class="small">／ Validation 診斷</span></h1>
+<p>六片合法窗口 <b>526 → 547 → 547</b> / 620　正式展示未變更</p></header>
+<nav id="clips" aria-label="選擇影片"></nav>
+<article>
+<section>
+<video id="clip" src="adaptive.mp4" preload="auto" playsinline muted></video>
+<div class="tools">
+<button id="back" aria-label="上一幀">←</button><button id="play">播放本段</button><button id="next" aria-label="下一幀">→</button>
+<input id="seek" aria-label="選擇原幀" type="range" min="1" value="1">
+<span id="pos"></span>
+<select id="rate" aria-label="慢放倍率"><option value="1">15 fps</option><option value=".5">7.5 fps</option><option value=".25">3.75 fps</option></select></div></section>
+<aside>
+<b id="focus"></b>
+<div id="stats"></div>
+<p class="small">由左至右為前輪關聯、同軌原框、平行原框。後兩欄只更換當幀姿態。「當幀良好」僅計入合法窗。</p>
+<div><p class="small">跳到關鍵原幀</p><div id="marks"></div></div>
+<p id="note" aria-live="polite"></p>
+</aside></article>
+<footer><p class="small">暫停後可用左右鍵逐幀查看。畫內點數與當幀品質分開計。全程未執行 AE 或警示判定。</p>
+<div><a href="focus.png">21 窗對照圖</a><a href="../focus.csv">逐窗品質 CSV</a><a href="../selection.csv">裁切明細 CSV</a></div></footer>
+</main>
+<script>
+const data=__DATA__;
+const id=s=>document.getElementById(s),v=id("clip"),fps=15;
+let item,frame,playingOne=false;
+const entries=Object.values(data);
+function button(host,label,fn){
+ const el=document.createElement("button");el.textContent=label;el.onclick=fn;host.append(el);return el;
+}
+for(const c of entries)button(id("clips"),c.sid,()=>go(c,c.first));
+function show(c,n){
+ if(c!==item){
+  item=c;id("seek").max=c.n;id("focus").textContent=c.sid;
+  for(const b of id("clips").children)b.setAttribute("aria-pressed",b.textContent===c.sid);
+  id("marks").replaceChildren();
+  for(const number of Object.keys(c.marks)){
+   let b=button(id("marks"),"第 "+number+" 幀",()=>go(c,+number));b.dataset.n=number;
+  }
+  id("stats").innerHTML=c.stats.map(([title,val])=>'<div><span class="small">'+title+'</span><b>'+val+'</b></div>').join('');
+ }
+ frame=n;id("seek").value=n;id("pos").textContent=n+" / "+c.n+" 幀";
+ for(const b of id("marks").children)b.setAttribute("aria-pressed",+b.dataset.n===n);
+ id("note").textContent=c.marks[n]||c.summary;
+}
+function go(c,n){
+ playingOne=false;v.pause();n=Math.max(1,Math.min(c.n,n));
+ v.currentTime=(c.offset+n-.5)/fps;show(c,n);
+}
+function refresh(){
+ if(v.readyState>=1 && !v.seeking && item){
+  const i=Math.floor(v.currentTime*fps+1e-6);
+  if(playingOne && i>=item.offset+item.n){go(item,item.n)}
+  else{
+   const c=entries.filter(x=>x.offset<=i).pop()||entries[0],n=Math.min(c.n,i-c.offset+1);
+   if(c!==item||n!==frame)show(c,n);
+  }
+ }
+ requestAnimationFrame(refresh);
+}
+id("back").onclick=()=>go(item,frame-1);id("next").onclick=()=>go(item,frame+1);
+id("play").onclick=()=>{if(!v.paused){v.pause();return}
+ if(frame===item.n)go(item,1);
+ playingOne=true;v.play()};
+id("seek").oninput=e=>go(item,+e.target.value);
+id("rate").onchange=e=>v.playbackRate=+e.target.value;
+v.onclick=()=>id("play").click();
+v.onplay=()=>id("play").textContent="暫停";
+v.onpause=()=>{playingOne=false;id("play").textContent="播放本段"};
+document.onkeydown=e=>{if(["INPUT","SELECT","VIDEO"].includes(e.target.tagName))return;
+ if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();go(item,frame+(e.key==="ArrowLeft"?-1:1))}};
+const initial=data["fall-09"];
+show(initial,initial.first);
+if(v.readyState>=1)go(item,frame);else v.onloadedmetadata=()=>go(initial,initial.first);
+refresh();
+</script>
+</html>

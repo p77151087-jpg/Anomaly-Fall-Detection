@@ -1,0 +1,12 @@
+{
+  "outputs/ur-course-final-20261219-001/UR_Fall_AE_Shoulder_5min.mp4": "cfc29514007d5e04fe218e3b7fdae7dd581bde39e2516eb1cb19e035d49cbaf4",
+  "outputs/ur-course-english-20261220-001/UR_Fall_AE_Shoulder_5min_EN.mp4": "b2a14526be107bcd0254a014c4f6a3bb6a87d65025eb7c7bd1f93ab7bbbd2983",
+  "outputs/ur-course-final-20261219-001/UR_Fall_AE_Shoulder_5min_silent.mp4": "e76fe1bc875cb2216d8be260c136e8c98ca029b07c1f3145147fec4f5d60a923",
+  "outputs/ur-course-english-20261220-001/production/picture.en.mp4": "d6a4fca2a192b139e24b696e335376981b5d201ff89f954ef53e56b7a8c33ab6",
+  "outputs/ur-course-final-20261219-001/frame-map.csv": "5608c24b6dce422ac6f3483c07c83dc5183efaf226a248a8af0ebee4bb260d33",
+  "outputs/ur-course-english-20261220-001/frame-map.en.csv": "adac4591ba5d7f57552408ae0355021fe0d333a258f8a96fd2bf4ed95b8e0a6c",
+  "runs/ur-isotropic-wide-20261012-001/training-history.csv": "e82cee506fd67a0564ad8ea11d63d78829f734393dd284d83b977ad7dbd02091",
+  "runs/ur-isotropic-wide-20261012-001/frozen-artifacts.json": "93d78a0a46aceca010fb61fa759471f0fd05ec085016f476eef1c65ef0dc4335",
+  "runs/ur-isotropic-wide-20261012-001/status.json": "5e8c51d93df36c64596b4c464da72341c50b2998503d1bb4219b7722e515cd77",
+  "runs/ur-isotropic-wide-20261012-001/resolved-config.yaml": "b9757eba646eab8fdead4c0a3f8a13a99f82775b32426c63905f1a1afc313b0a"
+}

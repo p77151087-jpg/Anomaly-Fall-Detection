@@ -1,0 +1,43 @@
+{
+  "sha256": {
+    "outputs/ur-course-english-20261220-001/UR_Fall_AE_Shoulder_5min_EN.mp4": "b2a14526be107bcd0254a014c4f6a3bb6a87d65025eb7c7bd1f93ab7bbbd2983",
+    "outputs/ur-course-english-20261220-001/subtitles.en.srt": "b2882c5b14ebcfccda32da29532c9089a1db6b66dcdfba00bdd5883a9f5f9cb6",
+    "outputs/ur-course-english-20261220-001/narration.en.md": "c72152361f6c56592f05152e736034a9cc1ed885c54859eefd5d30cf81902839",
+    "outputs/ur-course-english-20261220-001/contact-sheet.en.png": "714309d785db7eb1470e123dbbd39ec8342e09a0b378e7e12501635a266b411d",
+    "outputs/ur-course-english-20261220-001/UR_Fall_English_5min.zip": "4fba82f7f2422156e5bbee5485da53127907a7f281d4ed5e2eef1934db54914a",
+    "outputs/ur-course-english-20261220-001/chapters.en.json": "ad43aee6f021f15ad8ded553bd407ebe40f474b8d9a9728e8a96f0e32b37a6ed",
+    "outputs/ur-course-english-20261220-001/production/text.en.json": "0279e105c1595ba7a68a6bcbfe4004a6abec4e643334c107e75cda5b65ec7f0e",
+    "outputs/ur-course-english-20261220-001/production/synthesis.json": "f7a82c1d9c0382a69bed0ad4e83b16e2f3751daacc95e914abcbcea826e6d8d7",
+    "outputs/ur-course-english-20261220-001/production/narration.en.wav": "a20799f79235627232215256a2e8a912ec3ea074c1c240b00fc9c540f3f2df1e",
+    "outputs/ur-course-english-20261220-001/frame-map.en.csv": "adac4591ba5d7f57552408ae0355021fe0d333a258f8a96fd2bf4ed95b8e0a6c",
+    "docs/validation/ur-course-english-20261220-001/verification.json": "86f55d185dcde586c8cc7b9f0b212a74edeb5b3ee944f491ef126fd1adfe5820",
+    "scripts/course_english_20261220/story.en.txt": "dc193078ecbfe923dc00dc9e4e9cfd82a32ba791741e6a3051f74517545b1330",
+    "scripts/course_english_20261220/audit.py": "532f527ffd719a0e58eab5f0b3b63fa0396fa3e83194f482bccdaf8bc5ea5551",
+    "scripts/course_english_20261220/cards.py": "8fa93566332b440c4ac3890e156c4a0150f7060a7d32617c8f294f7d341b44e9",
+    "scripts/course_english_20261220/render.py": "8f91e9de126461fbdb8ca5c8f28a8a266dce8bf14d8891bfb43b79b5a3d7c0c3",
+    "scripts/course_english_20261220/soundtrack.py": "573a40693111e44e3ea21ff54e08493d075d260dc8d8644b8bf031b7291ab0f0",
+    "scripts/course_english_20261220/voice.py": "4ae58190a5bfa16d52794b8d69f9163c99ae9dcf2084f818d4a3c8a1a0593428"
+  },
+  "prior_edition_delivery_sha256": "ede6354bcaad7228b4ac212d852e4552397b23a38b2341f88bb05d3b19060621",
+  "voice": "Kokoro 1.0 / am_michael",
+  "tts_sources": [
+    {
+      "filename": "sherpa_onnx-1.12.39-cp311-cp311-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/e4/9f/b2b1f8ce0345d1e824d8fb30b6fdc0940436bf4e53056a4e97b46a3caef5/sherpa_onnx-1.12.39-cp311-cp311-win_amd64.whl",
+      "sha256": "812193055cd47623388f67b8f83b04f47eeefbcab86f333f57cae89ff3e3fe69"
+    },
+    {
+      "filename": "sherpa_onnx_core-1.12.39-py3-none-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/eb/5b/83c633fadbdd06b518cef36c1615a978e7188032bd4fc39c136475ae429b/sherpa_onnx_core-1.12.39-py3-none-win_amd64.whl",
+      "sha256": "de09e871c7f2b6a1d870b7cc9df9339404528370c48bb12f24240bd448c2907e"
+    },
+    {
+      "filename": "kokoro-multi-lang-v1_0.tar.bz2",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2",
+      "sha256": "60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4"
+    }
+  ],
+  "prior_edition_check_passed": true,
+  "edition": "English",
+  "scope": "Local media adaptation of the 2026-12-19 edition using saved results."
+}

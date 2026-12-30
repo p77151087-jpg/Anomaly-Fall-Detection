@@ -1,0 +1,95 @@
+A fall or a squat?
+Watch how quickly both people lower their bodies.
+One falls forward. The other simply squats.
+We trained a model to recognize everyday movements.
+When should it sound the alarm?
+
+Learning from everyday activities
+We split all 70 videos before extracting any windows.
+We trained on 24 videos of everyday activities.
+Validation and test each had 8 normal clips and 15 falls.
+All windows from a video stayed in the same split.
+
+From joint positions to an anomaly score
+We track 13 joints and preserve body proportions.
+Each 30-frame window advances one frame at a time.
+A graph network extracts 512 features per window.
+The autoencoder's reconstruction error is our anomaly score.
+
+Which checkpoint should we keep?
+Adjacent windows share almost all their frames.
+Over 3,600 windows came from just 24 videos.
+Training stopped at epoch 34. We kept epoch 24.
+It had the lowest error on normal validation clips.
+
+Can a different model catch the missed fall?
+We tried shorter windows and a one-class classifier.
+We also tested denoising and sequence reconstruction.
+The wide autoencoder got 22 of 23 clips right.
+All five approaches missed the same fall.
+
+Why did the autoencoder miss fall-19?
+This fall went undetected in the validation set.
+Watch both shoulders drop in slow motion.
+Some joints were misplaced, but 23 windows were usable.
+Even after we corrected six points, the model missed the fall.
+
+Measuring how far both shoulders drop
+We added a second signal to the autoencoder.
+We take the smaller shoulder drop over six time steps.
+We divide by the earlier height of the person's bounding box.
+We alert if either score beats its limit three times in a row.
+
+A score exactly at the threshold
+This everyday activity helped us set the threshold.
+The autoencoder's three-window score peaked at that value.
+The rule requires a higher score. Neither signal triggered.
+This clip checks how the rule handles a tie.
+
+Four more correct decisions on the test set
+Together, the two signals got all 23 validation clips right.
+We froze the model and thresholds before this test run.
+The autoencoder alone got 18 of 23 test clips right.
+We caught five more falls, with one new false alarm.
+
+A forward fall toward the camera
+Watch the person lunge toward the camera.
+Even the highest single-window error was below threshold.
+The shoulders triggered the first alert at 2.4 seconds.
+Tracking gets harder as the person moves out of view.
+
+Four more falls caught by the shoulder rule
+In fall-23, the person reaches toward the floor.
+In fall-21, the upper body drops quickly.
+By the chair, one hand may already be on the floor.
+Here the person faces away and falls to one side.
+
+The only false alarm was a squat
+This squat caused the only false alarm on the test set.
+The person bends both knees, reaches down, then stands up.
+The alert lasts just two time steps. It's easy to miss.
+Watch the replay. This still counts as a false alarm.
+
+Why did a squat trigger an alert?
+Both shoulders drop together, just as they can in a fall.
+The lowest score cleared the threshold by about two millionths.
+The last two samples used the same pair of source frames.
+We kept the false alarm and left the threshold unchanged.
+
+Earlier alerts and more of them
+Both models caught ten falls. Nine had earlier alerts.
+The median difference was about 0.37 seconds.
+The total number of alert events rose from 11 to 27.
+Several alerts in one video can refer to a single fall.
+
+What the video scores leave open
+All 15 test videos of falls triggered an alert.
+We don't have verified impact times for all of them.
+We've seen this test set before. Some people may appear twice.
+We still need independent data from other settings.
+
+Five more falls detected, one false alarm
+We paired a model of normal movement with a shoulder rule.
+Test accuracy reached 95.65 percent.
+We caught all 15 falls and flagged one of eight normal clips.
+Can we tell a deliberate squat from a loss of balance?

@@ -1,0 +1,147 @@
+{
+  "service": [
+    {
+      "sid": "fall-19",
+      "run": "20261220-153105-f0480a1719",
+      "decoded": 100,
+      "samples": 100,
+      "seconds": 6.323242499958724,
+      "fps": 15.814671033200572,
+      "features": 23,
+      "windows": 71,
+      "visible": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "source_hash": "ae2284af07a0e0e147adfa498bc8e4c2b0ac60201bb875d219ebb43aa9a31c01",
+      "recipe": "713ee59a0853f20641cb7f664df2920359baa0734807acfa5cf86fb87a4e2f5b",
+      "input_kind": "raw_rgb_sequence",
+      "start_ms": [
+        1500.0
+      ],
+      "k3_max": [
+        0.13463649153709412,
+        0.4811579406262562
+      ],
+      "sha256": "7ea06fdf6edd53dd78269492f783ffc81d0b573aa8216d9af1b6b578510f0597",
+      "raw_display_pairs_verified": 100,
+      "matches_previous_pose_feature_window_event_bytes": true
+    },
+    {
+      "sid": "adl-35",
+      "run": "20261220-153132-a5e1e84b42",
+      "decoded": 280,
+      "samples": 283,
+      "seconds": 10.684034899924882,
+      "fps": 26.20732734614791,
+      "features": 252,
+      "windows": 254,
+      "visible": [],
+      "source_hash": "7ef51e39d4a71696ba4b2066427e47167eea8da1e70fa51adb178f43e485e262",
+      "recipe": "713ee59a0853f20641cb7f664df2920359baa0734807acfa5cf86fb87a4e2f5b",
+      "input_kind": "raw_rgb_sequence",
+      "start_ms": [],
+      "k3_max": [
+        0.5341113805770874,
+        0.16548939550020114
+      ],
+      "sha256": "5c9920b49fbf00d38ee22dbc655269fec1430bd7c1f48158f8c120667ca181be",
+      "raw_display_pairs_verified": 283,
+      "matches_previous_pose_feature_window_event_bytes": true
+    }
+  ],
+  "browser": [
+    {
+      "sid": "fall-19",
+      "run": "20261220-153649-79f8bc7adb",
+      "decoded": 100,
+      "samples": 100,
+      "seconds": 2.8734267000108957,
+      "fps": 34.80165337073704,
+      "features": 23,
+      "windows": 71,
+      "visible": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "source_hash": "ae2284af07a0e0e147adfa498bc8e4c2b0ac60201bb875d219ebb43aa9a31c01",
+      "recipe": "713ee59a0853f20641cb7f664df2920359baa0734807acfa5cf86fb87a4e2f5b",
+      "input_kind": "raw_rgb_sequence",
+      "start_ms": [
+        1500.0
+      ],
+      "k3_max": [
+        0.13463649153709412,
+        0.4811579406262562
+      ],
+      "sha256": "ce67f5ec0be527f4e213376e1cddc3ad3d330fdef2d05a0afd92f8638e969d71",
+      "raw_display_pairs_verified": 100,
+      "matches_previous_pose_feature_window_event_bytes": true
+    },
+    {
+      "sid": "adl-35",
+      "run": "20261220-153716-93aa2b4b06",
+      "decoded": 280,
+      "samples": 283,
+      "seconds": 11.420811499934644,
+      "fps": 24.5166466499865,
+      "features": 252,
+      "windows": 254,
+      "visible": [],
+      "source_hash": "7ef51e39d4a71696ba4b2066427e47167eea8da1e70fa51adb178f43e485e262",
+      "recipe": "713ee59a0853f20641cb7f664df2920359baa0734807acfa5cf86fb87a4e2f5b",
+      "input_kind": "raw_rgb_sequence",
+      "start_ms": [],
+      "k3_max": [
+        0.5341113805770874,
+        0.16548939550020114
+      ],
+      "sha256": "776a472a1a58a691476df4f739dc82271d6fdfbea05e95824d50541429bdf57d",
+      "raw_display_pairs_verified": 283,
+      "matches_previous_pose_feature_window_event_bytes": true
+    }
+  ],
+  "file_smoke": {
+    "sid": "local",
+    "run": "20261220-154128-71deb8caa6",
+    "decoded": 100,
+    "samples": 100,
+    "seconds": 6.037923999945633,
+    "fps": 16.561983887326242,
+    "features": 21,
+    "windows": 71,
+    "visible": [
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50
+    ],
+    "source_hash": "fb70f12608d36bd6aa4396b86891d0b19520d3a724968d91ccced57a8a705e39",
+    "recipe": "713ee59a0853f20641cb7f664df2920359baa0734807acfa5cf86fb87a4e2f5b",
+    "input_kind": "raw_video",
+    "start_ms": [
+      1466.6666666666667
+    ],
+    "k3_max": [
+      0.19338083267211914,
+      0.5052013083675562
+    ],
+    "sha256": "c4a42a854fe89b3c276f5cad08b176773df5388cf1c79213692acdcfd1c69821",
+    "raw_display_pairs_verified": 100,
+    "matches_previous_pose_feature_window_event_bytes": null
+  },
+  "protected_files": 456
+}

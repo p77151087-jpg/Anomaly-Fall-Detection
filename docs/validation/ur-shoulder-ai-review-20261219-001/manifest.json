@@ -1,0 +1,14 @@
+{
+  "outputs/ur-shoulder-ai-review-20261219-001/frame-audit.csv": "f1832e8851c4fd53300c15615a274e230f4d2d1e37b02eeb9a7fc91afb5c4d04",
+  "outputs/ur-shoulder-ai-review-20261219-001/index.html": "8adf1e0504f93b4fa0f063ba25911f0f6166312eae5790403383c67a608f3041",
+  "outputs/ur-shoulder-ai-review-20261219-001/playback-map.csv": "68ce27d08d57438581a6c70c2acee8844e49e5f7d33cd3bd3a0905ef7544ec49",
+  "outputs/ur-shoulder-ai-review-20261219-001/shoulder-four-clips-ai-review.json": "f17f3cc931a83e6df58a298e09bb5d47a2cbced668f8fe2799c2d54d4cf6117a",
+  "outputs/ur-shoulder-ai-review-20261219-001/shoulder-review.mp4": "1c6be362fb887c3ffd19996059d99fea894f9cf511acbd723b3c0f500e02077e",
+  "docs/validation/ur-shoulder-ai-review-20261219-001/prior-source/acceptance-results.md": "294a0ed5dcacf4af9da8213316f5bc0404537557abf6e5e0eccfe95ea3f7b244",
+  "docs/validation/ur-shoulder-ai-review-20261219-001/prior-source/current-progress.md": "5523251b062c547d1792bbf357024d7a2c1190948d40c6d6e477676052648b29",
+  "docs/validation/ur-shoulder-ai-review-20261219-001/replay.py": "f8ce1ded4b8042146b11dbac33dd636102181a6ebf5cf915dcd4be9d627dce33",
+  "docs/validation/ur-shoulder-ai-review-20261219-001/review.py": "facc39c418a338e12305d8f39d0fa0165113b8afdc9fdbde8df6379f3c10f1c7",
+  "docs/validation/ur-shoulder-ai-review-20261219-001/serve.py": "9c673afabeb091f277a11e2f74b58ed7963dc3ab1ebf507755bdb05327a36077",
+  "docs/validation/ur-shoulder-ai-review-20261219-001/checks.json": "47061edb5e2a0371309e805597f7b2fc9dd93209f4e99673449c83b94ee3c016",
+  "docs/ur-shoulder-ai-review-20261219.md": "2710cdd7468457a531a7caa7d20904d4e324d68d75ce6497a2a3cc1845bf7148"
+}

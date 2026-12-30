@@ -1,0 +1,20 @@
+{
+  "Classroom-AE708.cmd": "7a868886c91c2278df4c75ba2f731c7e9d087eb6be025e2fdb81a3a3b2517749",
+  "docs/classroom-squared-20261222-plan.md": "8f478ad83c71928d9189f15e05b9b3a9be7b9c1a88125804f6a822598b0660b9",
+  "docs/classroom-squared-20261222.md": "cd714ae0620a1ef9344fae46d6d6747219a3b3cbb62476db0d787a79a73fb800",
+  "docs/validation/classroom-squared-20261222-001/acceptance-results.md": "ab6602a1f3987320c3d2500c4ba1229af378d0c081525e48933d3f54beffa4f5",
+  "docs/validation/classroom-squared-20261222-001/clips.csv": "185af04126936aed2317e93a55dafc45570f2c12f1681b39c1eb3bdd24ac8d61",
+  "docs/validation/classroom-squared-20261222-001/current-progress.md": "f66cdff497840a3ee3db1cc091d1ab530766d3e4e304558df38f5457d226f721",
+  "docs/validation/classroom-squared-20261222-001/risk.xml": "a2726273e3aeadd22b029c6d743b86a8ed889a90527b2bf7549e327351125c0a",
+  "docs/validation/classroom-squared-20261222-001/summary.json": "d71ed299853d6b10ac72f71d20f0bb433e9ad05788220e523b43f0ca7d499e84",
+  "outputs/classroom-squared-20261222-001/batch-01/complete.json": "90e606d81dc1cf282680bb84f0091761b094b0514e8f409199742efa35be3555",
+  "scripts/squared_live/__init__.py": "dfa592798874ae107e5503c54259d10d546d381d504c413786ad4d535124ff2b",
+  "scripts/squared_live/app.js": "b98f7a02067b043fd935f0f3957130e56e05e1017544b4bb4d7369b8d3239e4e",
+  "scripts/squared_live/engine.py": "da47c9f01c41d77b00bb86ff668a8aab6901558770dbad3a4bd882d2bb9f01cc",
+  "scripts/squared_live/exercise.py": "4127f3373bbbf4be8c13b1ee88ddd11478b4336951eb1a16b5c4afad31b2ac80",
+  "scripts/squared_live/index.html": "fcabf053b0c0de634e9ce0d9f8730c59dd0ef663dbdea42f8514a8c3abfab46e",
+  "scripts/squared_live/server.py": "f4daa265bde98cf2e800e8a255f3ebd497569f86776efae9c48e0bace0b71cfa",
+  "scripts/squared_live/style.css": "c94c5c97b4e089b495359ea8ee3ec74e9034b372f68d2335af2167d65c311c0c",
+  "scripts/squared_live/verify.py": "2b6e549e5f254ef796a19e9fd89ded8bcf08e475290cfc62656cf8c73446c33e",
+  "tests/test_squared_live.py": "b0dd20607224f343d96ba5f6fa8db57b671f3e24491399854b8210f7d95107a7"
+}

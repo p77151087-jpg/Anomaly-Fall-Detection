@@ -1,0 +1,472 @@
+# %% text
+# 從正常活動學習跌倒偵測
+
+**UR-FALL  ·  期末專案  ·  2026.12.19**
+
+一個人快速蹲下，另一個人向前跌倒。兩者的雙肩都迅速下降。只用正常影片訓練的自編碼器能分清嗎？如果補上雙肩位移，能少漏掉多少跌倒，又會多出哪些誤報？
+
+本報告從已封存的影片級結果、逐窗分數、事件和訓練紀錄重算指標。輸入為同目錄的 UR_Fall_evidence_20261219.zip。使用 Python 3.11、IPython 與 Matplotlib 執行全部儲存格。全程離線、唯讀，不需要 GPU、原片或模型權重。證據缺失、版本不符或分母不一致會中止。
+
+# %% code
+from pathlib import Path
+from hashlib import sha256
+from zipfile import ZipFile
+from collections import Counter, defaultdict
+import csv, io, json, math, statistics
+from html import escape
+from IPython.display import display, HTML, Image
+from matplotlib.figure import Figure
+from matplotlib.patches import Rectangle
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+pack_name = "UR_Fall_evidence_20261219.zip"
+pack = next((d / pack_name for d in (Path.cwd(), Path.cwd() / "notebooks")
+             if (d / pack_name).is_file()), None)
+require(pack is not None, f"請將 {pack_name} 和 Notebook 放在同一目錄")
+digest = lambda b: sha256(b).hexdigest()
+require(digest(pack.read_bytes()) == "8b10e9a9122073960a16ed4fd14a3c0e95892b3c322772be51ea0147846bd47f",
+        "證據包雜湊不符")
+with ZipFile(pack) as z:
+    inventory = json.loads(z.read("manifest.json"))
+    require(len(z.namelist()) == len(inventory) + 1, "成員數量錯誤")
+    data = {k: z.read(k) for k in inventory}
+for name, meta in inventory.items():
+    require(digest(data[name]) == meta["sha256"], name)
+
+def load(key):
+    return json.loads(data[key].decode("utf-8-sig"))
+
+def read(key):
+    return list(csv.DictReader(io.StringIO(data[key].decode("utf-8-sig"))))
+
+def table(headers, records):
+    esc = lambda val: escape(str(val))
+    t = "<table style='width:100%;border-collapse:collapse;font-size:14px'><thead><tr>"
+    t += "".join(f"<th style='padding:8px;text-align:left;background:#153144;color:#fff'>{esc(h)}</th>" for h in headers)
+    t += "</tr></thead><tbody>"
+    for row in records:
+        require(len(row) == len(headers), "表格欄數")
+        t += "<tr>" + "".join(f"<td style='padding:8px;border-bottom:1px solid #cddbdc;text-align:left;overflow-wrap:anywhere'>{esc(v)}</td>" for v in row) + "</tr>"
+    display(HTML("<div style='overflow-x:auto'>" + t + "</tbody></table></div>"))
+
+def insight(s):
+    display(HTML("<div style='border-left:5px solid #007264;padding:14px 18px;background:#e6f4ef;color:#123c39;font-size:17px;line-height:1.7'>" + escape(s) + "</div>"))
+
+def plot(fig):
+    b = io.BytesIO()
+    fig.savefig(b, format="png", dpi=138, bbox_inches="tight", facecolor="white")
+    display(Image(data=b.getvalue(), format="png", width=1000))
+
+lock = load("test/lock.json")
+done = load("test/completed.json")
+metrics, previous = (load(k + "/metrics.json") for k in ("test", "wide"))
+vsummary = load("val/summary.json")
+require(digest(data["test/lock.json"]) == done["lock_sha256"] == metrics["lock_sha256"], "版本鎖")
+for key, meta in inventory.items():
+    if meta["source"] in lock["source_sha256"]:
+        require(meta["sha256"] == lock["source_sha256"][meta["source"]], key)
+    if key.startswith("test/") and key[5:] in done["files"]:
+        require(meta["sha256"] == done["files"][key[5:]], key)
+require(metrics["artifact_hashes"] == previous["artifact_hashes"] == lock["run_hashes"], "模型身份")
+require(metrics["test_passes"] == 1 and not metrics["training_epochs"] and not metrics["calibrations"], "單次評估")
+print(f"{len(inventory)} 份證據通過 SHA-256 核對。計分單位為影片。")
+print("AE", metrics["wide_run"])
+print("凍結版本", lock["id"])
+
+# %% text
+## 01　從七十支影片開始
+
+以 UR Fall Detection Dataset 的 Camera 0 RGB 影片為單位。先切分原始序列，才在各自影片內建立可重疊的窗口。ADL 指一般日常活動。所有跌倒影片留在 Validation 或 Test。AE 與標準化器只學 Train 正常資料。原切分未保證人物彼此獨立。
+
+# %% code
+split = load("model/split-manifest.json")
+src = load("model/sources.json")
+require(split["split_hash"] == metrics["split_hash"] == previous["split_hash"] == lock["split_hash"], "原切分")
+require(src["recipe_hash"] == metrics["recipe_hash"] == previous["recipe_hash"], "特徵設定")
+labels = {g: {r["sequence_id"]: r["label"] for r in split["sequences"] if r["split"] == g}
+          for g in ("train", "validation", "test")}
+require(len(split["sequences"]) == len(set().union(*(set(d) for d in labels.values()))) == 70, "序列重複")
+require(set(src["train_feature_hashes"]) == set(labels["train"]) and set(labels["train"].values()) == {0}, "訓練資料")
+require(set(src["val_normal_feature_hashes"]) == {i for i, y in labels["validation"].items() if not y}, "正常驗證")
+require({r["sequence_id"]: r["label"] for r in lock["test"]} == labels["test"], "測試名單")
+require(done["ae_inferences_by_sequence"] == dict.fromkeys(labels["test"], 1), "歷史推論次數")
+def count(group):
+    ys = list(labels[group].values())
+    return [ys.count(0), ys.count(1), len(ys)]
+require([count(g) for g in labels] == [[24, 0, 24], [8, 15, 23], [8, 15, 23]], "原始支數")
+table(["切分", "正常", "跌倒", "總數", "用途"], [
+    [g, *count(g), use] for g, use in zip(labels, ["擬合 Scaler 與 AE", "選權重、校準、方法比較", "固定後評估"], strict=True)])
+n_train = sum(src["training_sampling"]["train_normal_feature_counts"].values())
+insight(f"訓練共有 {n_train:,} 個合法窗口，全部來自 {len(labels['train'])} 支影片。窗口重疊，不能當成獨立影片數。")
+
+# %% text
+## 02　AE 如何學習正常動作
+
+骨架追蹤先保留人物身體比例，再把相同人物的連續 30 幀送入固定的雙流 ST-GCN。使用分類頭前的 512 維特徵，以 Train 正常窗口擬合的 Scaler 標準化。自編碼器結構為 512 → 256 → 64 → 256 → 512。每個窗口的異常分數為 512 維重建平方差的平均值。分數越高，重建越差。
+
+原始訓練採 seed 42、Adam、學習率 0.001、權重衰減 0.001、batch 32、最多 100 輪，正常驗證誤差連續 10 輪未改善即停止。依影片平衡抽樣，不使用跌倒類別損失。下圖直接讀取當次訓練歷程，訓練誤差和分類準確率的意義不同。
+
+# %% code
+history = read("model/training-history.csv")
+epochs = [int(r["epoch"]) for r in history]
+train = [float(r["train_loss"]) for r in history]
+normal = [float(r["val_normal_loss"]) for r in history]
+require(epochs == list(range(1, len(epochs)+1)) and all(map(math.isfinite, train+normal)), "Loss 記錄")
+best = normal.index(min(normal))
+teal, rust, navy = "#007264", "#b54218", "#132f44"
+fig = Figure(figsize=(10, 3.5), layout="constrained")
+ax = fig.subplots()
+ax.plot(epochs, train, color=teal, label="Train ADL", lw=2.3)
+ax.plot(epochs, normal, color=rust, label="Validation ADL", lw=2.3)
+ax.scatter(epochs[best], normal[best], color=rust, s=58, zorder=4)
+ax.annotate(f"Best checkpoint  /  epoch {epochs[best]}", (epochs[best],normal[best]),
+            xytext=(13, .21), arrowprops={"arrowstyle":"->","color":rust}, color=navy)
+ax.set(xlabel="Epoch", ylabel="Reconstruction MSE", xlim=(1,epochs[-1]), ylim=(0, max(train)*1.08))
+ax.grid(axis="y", alpha=.18)
+ax.spines[["right","top"]].set_visible(False)
+ax.legend(frameon=False)
+plot(fig)
+insight(f"共完成 {len(epochs)} 輪。保留第 {epochs[best]} 輪，正常驗證 MSE 最低為 {normal[best]:.6f}。")
+
+# %% text
+## 03　相同 Validation 上的選擇
+
+先檢查縮短窗口或更換異常模型是否能處理漏報。下表列出 20 幀等比例 AE、六組 One-Class SVM、去噪 AE、GRU 時序重建，以及 30 幀 wide AE 和最後的組合。各模型都有自己的分數尺度。這些比較反覆使用同一批 Validation，不能當成新資料的表現。
+
+# %% code
+methods = read("val/methods.csv")
+short = load("val/short20.json")
+require(short["split"] == "validation" and short["split_hash"] == split["split_hash"], "短窗切分")
+require(len(methods) == 8 and all(int(r["n_total"]) == 23 for r in methods), "驗證候選")
+def row_score(title, m):
+    tp, tn, fp, fn = (int(m[x]) for x in ["TP","TN","FP","FN"])
+    f1 = 2*tp/(2*tp+fp+fn)
+    total = int(m["n_total"])
+    require(math.isclose(f1, float(m.get("sequence_fall_f1", m.get("fall_f1")))), title)
+    return [title, f"{tp+tn}/{total}", f"{(tp+tn)/total:.2%}", f"{f1:.4f}", fp, fn, total-tp-tn-fp-fn]
+comparison = [row_score("20 幀等比例 AE", short)]
+for m in methods:
+    name = {"svm": f"SVM　ν={m['nu']}　γ={m['gamma']}", "denoise":"去噪 AE", "temporal":"GRU 時序重建"}[m["kind"]]
+    comparison.append(row_score(name,m))
+comparison += [row_score("30 幀 wide AE", vsummary["wide_metrics"]),
+               row_score("wide AE ＋ 雙肩", vsummary["combined_metrics"])]
+table(["Validation 方法", "判對", "整體準確率", "Fall F1", "誤報", "漏報", "未知"], comparison)
+
+# %% text
+## 04　驗證案例與雙肩分支
+
+原 wide AE 漏掉了 fall-19。現有人工覆核將第 33–61 幀標為轉換階段，其中第 45 幀的部分關節有錯位。另一次控制診斷只修正六個可見錯點，原 AE 仍未警示。下圖保留原始模型和原骨架。人工分段可供理解動作階段，精度不足以計算跌倒延遲。
+
+另一路沿影像垂直方向，取兩肩在六個取樣格內向下移動的較小值，負值歸零，再除以先前人物框高。肩點、前後好幀、相同追蹤身分及合法窗口都須通過檢查。每幀至少 9/13 個關節信心達 0.2，每窗好幀比例至少 80%。時間格頻率為 30 Hz，步長一格。
+
+各分支獨立取同一追蹤對象最近三個連續合法窗口的最低分（K3），缺值或中斷就重置。任一路 K3 嚴格大於自己的門檻才觸發。AE 門檻用 Validation 的平衡準確率校準，雙肩門檻沿用正常 Train 與正常 Validation 的影片 K3 最大值。分數無法解讀為跌倒機率。
+
+# %% code
+ae_cal = load("model/threshold.json")
+cue_cal = load("val/normal-calibration.json")
+normal_ids = cue_cal["normal_video_k3"]
+require(set(normal_ids) == set(labels["train"]) | set(src["val_normal_feature_hashes"]), "雙肩定標影片")
+tau = [ae_cal["threshold"], cue_cal["threshold"]]
+require(tau == [lock["branch"][k+"_threshold"] for k in ("wide","shoulder")], "凍結門檻")
+require(max(x["max_k3"] for x in normal_ids.values()) == tau[1], "正常定標")
+val = read("val/validation-comparison.csv")
+val_win = read("val/validation-windows.csv")
+def select(rows, sid):
+    return [r for r in rows if r["sequence_id"]==sid]
+def peak(rows, key):
+    return max(float(r[key]) for r in rows if r[key] != "")
+def still(sid):
+    display(Image(data=data["clips/"+sid+".jpg"],format="jpeg",width=1060))
+def seconds(value):
+    return f"{float(value)/1000:.3f} 秒" if value not in ("",None) else "—"
+val_rows=[]
+for sid in ("fall-19","adl-35"):
+    s, = select(val,sid)
+    w = select(val_win,sid)
+    val_rows.append([sid, f"{s['n_valid_endpoints']}/{s['n_scheduled_endpoints']}", f"{peak(w,'wide_k3'):.7f}",
+                     f"{peak(w,'shoulder_k3'):.7f}", seconds(s["first_alarm_ms"]), s["combined_current_alert_frames"]])
+require(peak(select(val_win,"adl-35"),"wide_k3")==tau[0] and not select(val,"adl-35")[0]["first_alarm_ms"],"嚴格大於")
+table(["驗證影片","合法窗","AE 峰值","雙肩峰值","首警示","可見格"],val_rows)
+print(f"固定門檻　AE {tau[0]:.10f}　｜　雙肩 {tau[1]:.10f}")
+still("fall-19")
+insight("fall-19 有合法骨架，原 AE 未過門檻。雙肩在轉換階段觸發。正常對照 adl-35 的 AE 峰值剛好等於門檻，沒有警示。")
+still("adl-35")
+# %% text
+## 05　正式結果與分母
+
+每部影片只有一票。至少有一次事件就判為陽性。有可用 K3 但全片未觸發則判正常。全片沒有可用 K3 才記為 unknown。整體準確率分母是全部影片，可判定準確率分母扣除 unknown。Precision 分母是判陽性的影片，二元 Recall 的分母只計可判定跌倒，全跌倒 Recall 包含無法判定的跌倒。Fall F1 採 2TP / (2TP + FP + FN)。
+
+# %% code
+test = read("test/sequence-results.csv")
+wide = read("wide/sequence-results.csv")
+def keyed(records):
+    keyed_rows={a["sequence_id"]:a for a in records}
+    require(len(records)==len(keyed_rows),"重複影片")
+    return keyed_rows
+for dataset,group in [(test,"test"),(wide,"test"),(val,"validation"),(read("rgb/validation-sequences.csv"),"validation")]:
+    require({k:int(r["label"]) for k,r in keyed(dataset).items()} == labels[group],group)
+rgb = keyed(read("rgb/validation-sequences.csv"))
+require(all(rgb[r["sequence_id"]]["prediction"]==r["prediction"] for r in val), "原片驗證")
+def fraction(k,n):
+    return f"{k}/{n}  {k/n:.2%}" if n else "無分母"
+def verify_metrics(tag,records,recorded,key="prediction",folder=None):
+    counts = Counter((r["label"], r[key]) for r in records)
+    matrix = [[counts[y,p] for p in ("0","1","")] for y in ("0","1")]
+    require(matrix==recorded["outcomes_with_unknown"],tag)
+    if folder:
+        csv_table=read(folder+"/outcomes-with-unknown.csv")
+        require([[int(r[p]) for p in ("normal","suspected_fall","unknown")] for r in csv_table]==matrix,tag)
+    (tn,fp,un),(fn,tp,uf)=matrix
+    total=len(records)
+    n=tn+fp+fn+tp
+    require(total == recorded["n_total"] == n+un+uf and n == recorded["n_evaluable"],tag)
+    require([tn,fp,fn,tp,un+uf] == [recorded[k] for k in ("TN","FP","FN","TP","n_unknown")],tag)
+    valid = sum(int(r["n_valid_endpoints"]) for r in records)
+    sched = sum(int(r["n_scheduled_endpoints"]) for r in records)
+    checks = {"sequence_accuracy": (tp+tn)/n,"operational_accuracy": (tp+tn)/total,
+              "sequence_fall_precision":tp/(tp+fp),"sequence_fall_recall":tp/(tp+fn),
+              "sequence_fall_f1":2*tp/(2*tp+fp+fn),"end_to_end_fall_recall":tp/(tp+fn+uf),
+              "window_coverage":valid/sched}
+    require(all(math.isclose(d,recorded[k]) for k,d in checks.items()),tag)
+    return [tag,fraction(tn+tp,total),fraction(tp+tn,n),fraction(tp,tp+fp),
+            fraction(tp,tp+fn),fraction(tp,tp+fn+uf),f"{2*tp}/{2*tp+fp+fn}  {checks['sequence_fall_f1']:.4f}",un+uf]
+results=[
+    verify_metrics("Val · AE",val,vsummary["wide_metrics"],"wide_prediction"),
+    verify_metrics("Val · 合併",val,vsummary["combined_metrics"]),
+    verify_metrics("Test · AE",wide,previous,folder="wide"),
+    verify_metrics("Test · 合併",test,metrics,folder="test")]
+table(["版本","整體 Accuracy","可判定 Accuracy","Precision","二元 Recall","全跌倒 Recall","Fall F1","未知"],results)
+delta=100*(metrics["operational_accuracy"]-previous["operational_accuracy"])
+insight(f"Test 由 {previous['TP']+previous['TN']} 支判對增加到 {metrics['TP']+metrics['TN']} 支，整體準確率提高 {delta:.2f} 個百分點。正常片誤報率為 {fraction(metrics['FP'],metrics['FP']+metrics['TN'])}。")
+
+# %% code
+fig = Figure(figsize=(10, 3.25),layout="constrained")
+for ax,m,title in zip(fig.subplots(1,2),[previous,metrics],["Wide AE","Wide AE + shoulder descent"], strict=True):
+    for y,row in enumerate(m["outcomes_with_unknown"]):
+        for x,value in enumerate(row):
+            color = teal if x==y else (rust if value else "#e4ebec")
+            ax.add_patch(Rectangle(
+                (x-.49,y-.485),.98,.97,facecolor=color))
+            ax.text(x,y,str(value),ha="center",va="center",fontsize=22,weight="bold",
+                    color=navy if color=="#e4ebec" else "white")
+    ax.set(xticks=[0,1,2],xticklabels=["Normal","Alert","Unknown"],yticks=[0,1],
+           yticklabels=["ADL","Fall"],xlim=(-.5,2.5),ylim=(1.5,-.5),xlabel="Prediction",ylabel="Truth")
+    ax.tick_params(length=0,pad=7)
+    ax.spines[:].set_visible(False)
+    ax.set_title(f"{title}    /    Test n = {m['n_total']}",weight="bold",pad=14)
+plot(fig)
+
+# %% text
+## 06　從原始分數核對觸發過程
+
+比較組合版內的 AE 分支和過去 wide 的逐窗輸出，再從已存的兩路單窗分數各自重建 K3 與事件區間。這個步驟核對歷史判定，不執行模型，也不搜尋新的門檻。合併分數取兩路有效 K3 除以各自門檻後的最大值。
+
+# %% code
+windows = read("test/window-results.csv")
+events = read("test/events.csv")
+baseline_events = read("wide/events.csv")
+require(baseline_events==read("test/wide-events.csv"), "歷史 AE 事件")
+grid=read("test/display-grid.csv")
+old_row={(r["sequence_id"],r["track_id"],r["sample_index"]):r for r in read("wide/window-results.csv")}
+require(len(old_row)==len(windows), "歷史窗口數")
+groups=defaultdict(list)
+for w in windows:
+    s=w["sequence_id"]
+    b=old_row[s,w["track_id"],w["sample_index"]]
+    require((b["raw_score"],b["event_score"],b["state"])==(w["wide_raw"],w["wide_k3"],w["wide_state"]),s)
+    groups[s,w["track_id"]].append(w)
+actual=[]
+for (sid,track),part in groups.items():
+    active=None
+    last_tick=None
+    for j,w in enumerate(part):
+        t=float(w["available_at_ms"])
+        tick=int(w["sample_index"])
+        recent=part[max(0,j-2):j+1]
+        ratios=[]
+        for name,threshold in zip(("wide","shoulder"),tau,strict=True):
+            raw=[a[name+"_raw"] for a in recent]
+            ok=len(raw)==3 and "" not in raw and int(recent[0]["sample_index"])==tick-2
+            k3=min(map(float,raw)) if ok else None
+            got=w[name+"_k3"]
+            require((k3 is None and not got) or (k3 is not None and got and k3==float(got)),(sid,tick))
+            if ok:
+                ratios.append(k3/threshold)
+        hit=max(ratios,default=0)>1
+        require(hit==(w["state"]=="suspected_fall"),"兩分支聯集")
+        if active is not None and (not hit or tick!=last_tick+1):
+            actual.append((sid,track,active,last_time,t))
+            active=None
+        if hit and active is None:
+            active=t
+        last_time,last_tick=t,tick
+    if active is not None:
+        actual.append((sid,track,active,last_time,float(keyed(test)[sid]["source_end_ms"])))
+stored=[(x["sequence_id"],x["track_id"],float(x["confirmed_start_ms"]),float(x["last_active_ms"]),float(x["end_ms"])) for x in events]
+require(sorted(actual)==sorted(stored),"事件起訖")
+for t in test:
+    sid=t["sequence_id"]
+    alarms=select(events,sid)
+    require(len(alarms)==int(t["event_count"]) and bool(alarms)==(t["prediction"]=="1"),sid)
+    require(not alarms or float(t["first_alarm_ms"])==min(float(a["confirmed_start_ms"]) for a in alarms),sid)
+    require(sum(bool(json.loads(g["visible_tracks"])) for g in select(grid,sid))==int(t["current_alert_frames"]),sid)
+print(f"兩路 K3 與事件區間吻合。{len(windows):,} 列逐人窗口，{len(grid):,} 格顯示紀錄，{len(events)} 次合併事件。")
+table(["Test 範圍","合法端點 / 預定端點","無法判定影片"],[
+    [name, fraction(sum(int(r["n_valid_endpoints"]) for r in part),sum(int(r["n_scheduled_endpoints"]) for r in part)),
+     sum(r["prediction"]=="" for r in part)] for name,part in [
+        ("正常",[r for r in test if r["label"]=="0"]),("跌倒",[r for r in test if r["label"]=="1"]),("全部",test)]])
+# %% text
+## 07　補回哪些跌倒？
+
+選片涵蓋全部改變判定的 Test 影片，不只挑容易辨認的案例。五支原始漏報都有連續合法窗口。下表比較各自的 AE 單窗最高分、AE 連續三窗峰值和雙肩峰值。首警示時間相對影片起點。
+
+# %% code
+baseline=keyed(wide)
+changed=[s for s in test if s["prediction"]!=baseline[s["sequence_id"]]["prediction"]]
+rescued=[s for s in changed if s["label"]=="1"]
+false_alarm=[s for s in test if s["label"]=="0" and s["prediction"]=="1"]
+missed=[s for s in test if s["label"]=="1" and s["prediction"]=="0"]
+unknown=[s for s in test if s["prediction"]==""]
+require(len(rescued)==5 and [r["sequence_id"] for r in false_alarm]==["adl-14"] and not missed and not unknown,"錯誤案例")
+case_table=[]
+for s in rescued:
+    sid=s["sequence_id"]
+    part=select(windows,sid)
+    raw=peak(part,"wide_raw")
+    require(raw<tau[0] and peak(part,"shoulder_k3")>tau[1],sid)
+    case_table.append([sid,f"{s['n_valid_endpoints']}/{s['n_scheduled_endpoints']}",
+                       f"{raw:.6f}",f"{peak(part,'wide_k3'):.6f}",f"{peak(part,'shoulder_k3'):.6f}",
+                       seconds(s["first_alarm_ms"])])
+table(["原 AE 漏報","合法窗","AE 單窗最高","AE K3 峰值","雙肩 K3 峰值","合併首警示"],case_table)
+insight(f"{len(rescued)} 支都由雙肩補回。原 AE 單窗分數連最高值都低於 {tau[0]:.6f}，只用連續窗限制無法解釋這些漏報。")
+still("fall-27")
+
+# %% text
+上圖的 fall-27 先向鏡頭前撲，隨後部分出框。另四支有向前傾倒或側倒的動作，fall-20 在首警示附近可能已經手部著地。這些是原圖抽樣的 AI 觀察，不能據此保證落地前預警。此對照隔離了雙肩分支帶來的判定差異，未分離標準化、動作表示和 AE 重建能力各自的影響。
+
+# %% text
+## 08　唯一的誤報是正常下蹲
+
+adl-14 先屈膝下蹲、雙手接近地面，接著起身。兩肩一起下降，方向與跌倒相似。依原規則保留這一次誤報，沒有依它調整門檻。圖中是取樣格上的當前警示。影片 03:20–04:00 保留原速、慢放、定格和觸發分析。
+
+# %% code
+still("adl-14")
+fp,=false_alarm
+sid=fp["sequence_id"]
+local=select(windows,sid)
+t0=round(float(fp["first_alarm_ms"])*.03)
+around=[w for w in local if t0-3<=int(w["sample_index"])<=t0+2]
+table(["格序","影片時間","來源幀對","雙肩單窗","雙肩 K3","合併狀態"],[
+    [w["sample_index"],seconds(w["available_at_ms"]),w["reference_source_frame_id"]+" → "+w["source_frame_id"],
+     f"{float(w['shoulder_raw']):.9f}", f"{float(w['shoulder_k3']):.9f}",
+     "警示" if w["state"]=="suspected_fall" else "未警示"] for w in around])
+margin=peak(local,"shoulder_k3")-tau[1]
+require(margin>0 and peak(local,"wide_k3")<tau[0],sid)
+insight(f"最高雙肩 K3 為 {peak(local,'shoulder_k3'):.12f}，門檻為 {tau[1]:.12f}，高出 {margin:.12f}。首次確認在 {seconds(fp['first_alarm_ms'])}，僅 {fp['current_alert_frames']} 個當前警示格。")
+
+# %% text
+第 167 幀在 5.528 秒到達，第 168 幀在 5.568 秒才到。5.533 秒與 5.567 秒兩格都只能取用第 167 幀，且都回看第 161 幀。首次確認需要三個取樣格，實際只用到兩組不同的來源幀對。下一格仍有一組分數過線，因此無法直接推論去除重複幀便會消除整次誤報。
+# %% code
+fig = Figure(figsize=(10,5.4),layout="constrained")
+for ax,case,source,limit in zip(fig.subplots(2,1),["fall-27","adl-14"],[windows,windows],
+                                 [(1.2,3.05),(4.95,6.15)],strict=True):
+    rec=select(source,case)
+    xs=[float(w["available_at_ms"])/1000 for w in rec]
+    for label,key,th,c in [("AE","wide_k3",tau[0],navy),("Shoulders","shoulder_k3",tau[1],teal)]:
+        ax.plot(xs, [float(w[key])/th if w[key] else math.nan for w in rec],
+                lw=2.2,marker=".",ms=4,color=c,label=label)
+    ax.axhline(1,color=rust,ls="--",lw=1.3,label="Threshold")
+    for ii,e in enumerate(select(events,case)):
+        ax.axvspan(float(e["confirmed_start_ms"])/1000,float(e["end_ms"])/1000,alpha=.24,
+                   color="#ed7c30",label="Alert interval" if not ii else None)
+    ax.set(xlim=limit,ylim=(0,2.8 if case=="fall-27" else 1.25),ylabel="K3 / threshold")
+    ax.set_title(case + ("   |   Fall" if case=="fall-27" else "   |   ADL, false alarm"),loc="left",weight="bold")
+    ax.spines[["top","right"]].set_visible(False)
+    ax.grid(axis="y",alpha=.18)
+    ax.legend(frameon=False,ncol=4,fontsize=8,loc="upper left")
+ax.set_xlabel("Time from video start (seconds)")
+plot(fig)
+# %% text
+橫軸為原影片時間，虛線為各自的門檻，橘色區間是合併事件，斷線表示該路缺少連續合法分數。比例僅用於放在同一個座標軸。下蹲曲線的超額極小，須以未四捨五入的數值判定。
+
+## 09　影片、事件與顯示分開計算
+
+同一部影片可能多次跨過門檻。當下骨架信心不佳時，歷史事件仍保留，畫面警示則隱藏。只比較兩版都曾觸發的跌倒片，原版沒有警示的影片不填入虛構的延遲值。
+
+# %% code
+paired=[(float(baseline[r["sequence_id"]]["first_alarm_ms"])-float(r["first_alarm_ms"]))/1000
+        for r in test if r["first_alarm_ms"] and baseline[r["sequence_id"]]["first_alarm_ms"] and r["label"]=="1"]
+def repeated(e):
+    return sum(n>1 for n in Counter(x["sequence_id"] for x in e).values())
+def visual(e, state_key, gate):
+    active={(r["sequence_id"],r["sample_index"]) for r in windows if r[state_key]=="suspected_fall"}
+    visible={(r["sequence_id"],r["sample_index"]) for r in grid if json.loads(r[gate])}
+    require(visible<=active,"可見時間格")
+    visible_events={(a["sequence_id"],a["timestamp_ms"],str(t)) for a in grid for t in json.loads(a[gate])}
+    starts=sum((a["sequence_id"],a["confirmed_start_ms"],a["track_id"]) in visible_events for a in e)
+    return [len(e),repeated(e),f"{len(visible)}/{len(active)}",f"{starts}/{len(e)}"]
+table(["Test 方法","事件次數","多事件片數","可顯示格 / 達標格","可顯示起點 / 事件"],[
+    ["wide AE",*visual(baseline_events,"wide_state","wide_visible_tracks")],
+    ["wide AE ＋ 雙肩",*visual(events,"state","visible_tracks")]])
+insight(f"兩版都檢出的 {len(paired)} 支跌倒片，{sum(x>0 for x in paired)} 支提早、{paired.count(0)} 支持平。中位提早 {statistics.median(paired):.3f} 秒。這是兩版警示的相對差，並非相對跌倒真值的提前量。")
+
+# %% text
+## 10　原 Test 逐片稽核
+
+下表按原清單排列。警示時間單位為秒，空白以「—」標明。可見格是當前畫面符合骨架品質與警示條件的取樣格數。舊版與合併版均無整片無法判定案例，個別無效窗口仍保留。
+
+# %% code
+per_video=[]
+for row in test:
+    sid=row["sequence_id"]
+    old=baseline[sid]
+    y=row["label"]
+    def category(p):
+        if not p:
+            return "未知"
+        return ("T" if y==p else "F")+("P" if p=="1" else "N")
+    per_video.append([sid,"跌倒" if y=="1" else "正常",category(old["prediction"]),category(row["prediction"]),
+        seconds(old["first_alarm_ms"]),seconds(row["first_alarm_ms"]),row["event_count"],
+        row["current_alert_frames"],f"{float(row['window_coverage']):.2%}"])
+table(["影片","標籤","AE","合併","AE 首警示","合併首警示","事件","可見格","覆蓋率"],per_video)
+print("原 AE 漏報", "、".join(s["sequence_id"] for s in rescued))
+print("合併誤報", "、".join(s["sequence_id"] for s in false_alarm))
+print("合併漏報",len(missed),"　無法判定",len(unknown))
+
+# %% text
+## 11　可以下的結論
+
+**雙肩分支在這批影片中補回五支跌倒，代價是正常快速下蹲也可能觸發，且同片多段警示變多。** 這是固定規則在相同 Test 的配對比較。Test 過去已用於其他評估，並非全新盲測。重複使用 Validation 與未隔離人物都限制推論。十多支跌倒片全數檢出，仍不足以保證新環境零漏報。
+
+課程以 Accuracy 與 F1 為重點，教師簡報所列 UR-FALL 參考值為 90% 與 0.87。官方切分與 unknown 處理未確認一致，因此只作背景參考，不換算課程分數。樣本報告以 70 支影片為統計範圍，本報告按預先保留的 23 支測試影片計分，兩者分母不同。
+
+# %% code
+diagnostics=load("test/paired-diagnostics.json")
+ci=diagnostics["intervals_95pct_exact_independent_video_assumption"]
+table(["假定影片獨立時的描述性範圍","精確二項 95% 區間"],[
+       [k,f"{a:.2%} – {b:.2%}"] for k,(a,b) in ci.items()])
+print(f"探索性配對比較，雙尾精確 McNemar p = {diagnostics['exploratory_mcnemar_exact_two_sided']:.5f}")
+print("小樣本且人物可能重複，無法確認母體差異。")
+# %% text
+## 12　版本、來源與重現範圍
+
+本次展示的是已凍結的 wide AE 加雙肩分支，專案預設 demo 另有設定。只用過去保存的資料編製報告，沒有新增模型評估。原 synthetic 測試用於程式風險檢查。real_feature_smoke 為兩支 Validation 快取控制。歷史 real_end_to_end 為 Validation 原片驗收。Test 是真實 Pose 和 ST-GCN 快取上的單次模型評估，本次影片以原圖與已存紀錄重播，沒有重做 Test 推論。
+
+資料為 UR Fall Detection Dataset。骨架及預訓練動作特徵依 GajuuzZ / Human-Falling-Detect-Tracks 專案。時空圖卷積方法參考 Yan、Xiong、Lin 的 Spatial Temporal Graph Convolutional Networks for Skeleton-Based Action Recognition（AAAI 2018）。課程要求取自教師期初簡報第 37–40、49–51 張。下列指紋供本機完整專案比對。隨附壓縮檔供指標重現，沒有原始影片、模型權重或重訓環境。
+
+# %% code
+audit=load("audit/independent-verification.json")
+movie=load("audit/film-verification.json")
+require(audit["verified"] and not audit["max_wide_score_delta"] and not audit["changed_wide_window_states"],"獨立查驗")
+require(movie["frames"]==9000 and movie["duration_seconds"]==300,"影片")
+table(["項目","識別或 SHA-256"],[
+    ["資料協定",split["protocol_id"]],["原 AE",lock["run"]],["雙肩分支",lock["branch"]["candidate"].split(chr(92))[-1]],
+    ["本次 Test",lock["id"]],["split",lock["split_hash"]],["recipe",lock["recipe_hash"]],
+    ["AE",lock["run_hashes"]["autoencoder.pt"]],["Scaler",lock["run_hashes"]["scaler.npz"]],
+    ["雙肩定標",lock["branch"]["calibration_sha256"]],["版本鎖",done["lock_sha256"]],
+    ["有聲影片",movie["film_sha256"]],["特徵上游版本",src["weights"]["stgcn"]["commit"]]])
+require(all(digest(data[n])==a["sha256"] for n,a in inventory.items()),"資料改動")
+print("證據與結果核對完成。未啟動訓練、重新校準或推論。")

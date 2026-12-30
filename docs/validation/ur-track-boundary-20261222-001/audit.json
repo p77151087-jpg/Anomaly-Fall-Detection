@@ -1,0 +1,315 @@
+{
+  "lock": "bb68a01111713ec7e5c5edb5e24484a91d74c14b432c1a92389eb2aa078b2122",
+  "protected": 2620,
+  "pilot": 113,
+  "frames": 791,
+  "proposals": 2352,
+  "windows": 1240,
+  "totals": {
+    "current": {
+      "rgb": 791,
+      "good": 680,
+      "inside_good": 678,
+      "offscreen": 100,
+      "samples": 794,
+      "scheduled": 620,
+      "valid": 510,
+      "valid_with_good_now": 492
+    },
+    "boundary": {
+      "rgb": 791,
+      "good": 686,
+      "inside_good": 686,
+      "active": 329,
+      "offscreen": 51,
+      "samples": 794,
+      "scheduled": 620,
+      "valid": 501,
+      "valid_with_good_now": 487,
+      "multi": 16
+    },
+    "single_step": {
+      "rgb": 791,
+      "good": 687,
+      "inside_good": 687,
+      "active": 323,
+      "offscreen": 41
+    }
+  },
+  "clips": {
+    "fall-19": {
+      "motion": {
+        "triples": 627,
+        "median_px": [
+          3.1638,
+          3.2248
+        ],
+        "p90_px": [
+          8.9524,
+          9.205
+        ]
+      },
+      "current": {
+        "rgb": 100,
+        "good": 49,
+        "inside_good": 49,
+        "multi": 0,
+        "active": 0,
+        "offscreen": 1,
+        "samples": 100,
+        "scheduled": 71,
+        "valid": 23,
+        "valid_with_good_now": 21
+      },
+      "boundary": {
+        "rgb": 100,
+        "good": 51,
+        "inside_good": 51,
+        "multi": 0,
+        "active": 46,
+        "offscreen": 2,
+        "samples": 100,
+        "scheduled": 71,
+        "valid": 22,
+        "valid_with_good_now": 21
+      },
+      "single_step": {
+        "rgb": 100,
+        "good": 51,
+        "inside_good": 51,
+        "multi": 0,
+        "active": 40,
+        "offscreen": 0
+      }
+    },
+    "fall-18": {
+      "motion": {
+        "triples": 482,
+        "median_px": [
+          4.2126,
+          4.3114
+        ],
+        "p90_px": [
+          11.489,
+          10.3052
+        ]
+      },
+      "current": {
+        "rgb": 65,
+        "good": 40,
+        "inside_good": 40,
+        "multi": 0,
+        "active": 0,
+        "offscreen": 6,
+        "samples": 65,
+        "scheduled": 36,
+        "valid": 16,
+        "valid_with_good_now": 12
+      },
+      "boundary": {
+        "rgb": 65,
+        "good": 40,
+        "inside_good": 40,
+        "multi": 0,
+        "active": 19,
+        "offscreen": 3,
+        "samples": 65,
+        "scheduled": 36,
+        "valid": 15,
+        "valid_with_good_now": 12
+      },
+      "single_step": {
+        "rgb": 65,
+        "good": 41,
+        "inside_good": 41,
+        "multi": 0,
+        "active": 19,
+        "offscreen": 3
+      }
+    },
+    "fall-30": {
+      "motion": {
+        "triples": 601,
+        "median_px": [
+          3.8146,
+          3.7859
+        ],
+        "p90_px": [
+          10.4772,
+          10.4772
+        ]
+      },
+      "current": {
+        "rgb": 70,
+        "good": 48,
+        "inside_good": 47,
+        "multi": 0,
+        "active": 0,
+        "offscreen": 17,
+        "samples": 70,
+        "scheduled": 41,
+        "valid": 26,
+        "valid_with_good_now": 20
+      },
+      "boundary": {
+        "rgb": 70,
+        "good": 52,
+        "inside_good": 52,
+        "multi": 0,
+        "active": 27,
+        "offscreen": 6,
+        "samples": 70,
+        "scheduled": 41,
+        "valid": 24,
+        "valid_with_good_now": 20
+      },
+      "single_step": {
+        "rgb": 70,
+        "good": 55,
+        "inside_good": 55,
+        "multi": 0,
+        "active": 25,
+        "offscreen": 4
+      }
+    },
+    "fall-09": {
+      "motion": {
+        "triples": 1918,
+        "median_px": [
+          4.2315,
+          4.212
+        ],
+        "p90_px": [
+          9.5952,
+          9.3084
+        ]
+      },
+      "current": {
+        "rgb": 185,
+        "good": 176,
+        "inside_good": 175,
+        "multi": 0,
+        "active": 0,
+        "offscreen": 16,
+        "samples": 185,
+        "scheduled": 156,
+        "valid": 133,
+        "valid_with_good_now": 127
+      },
+      "boundary": {
+        "rgb": 185,
+        "good": 176,
+        "inside_good": 176,
+        "multi": 16,
+        "active": 36,
+        "offscreen": 15,
+        "samples": 185,
+        "scheduled": 156,
+        "valid": 128,
+        "valid_with_good_now": 122
+      },
+      "single_step": {
+        "rgb": 185,
+        "good": 173,
+        "inside_good": 173,
+        "multi": 0,
+        "active": 36,
+        "offscreen": 8
+      }
+    },
+    "fall-08": {
+      "motion": {
+        "triples": 1120,
+        "median_px": [
+          4.8483,
+          4.7361
+        ],
+        "p90_px": [
+          10.4499,
+          10.3992
+        ]
+      },
+      "current": {
+        "rgb": 91,
+        "good": 89,
+        "inside_good": 89,
+        "multi": 0,
+        "active": 0,
+        "offscreen": 2,
+        "samples": 91,
+        "scheduled": 62,
+        "valid": 60,
+        "valid_with_good_now": 60
+      },
+      "boundary": {
+        "rgb": 91,
+        "good": 89,
+        "inside_good": 89,
+        "multi": 0,
+        "active": 25,
+        "offscreen": 1,
+        "samples": 91,
+        "scheduled": 62,
+        "valid": 60,
+        "valid_with_good_now": 60
+      },
+      "single_step": {
+        "rgb": 91,
+        "good": 89,
+        "inside_good": 89,
+        "multi": 0,
+        "active": 24,
+        "offscreen": 1
+      }
+    },
+    "adl-35": {
+      "motion": {
+        "triples": 3112,
+        "median_px": [
+          3.9711,
+          4.1166
+        ],
+        "p90_px": [
+          20.3788,
+          30.7681
+        ]
+      },
+      "current": {
+        "rgb": 280,
+        "good": 278,
+        "inside_good": 278,
+        "multi": 0,
+        "active": 0,
+        "offscreen": 58,
+        "samples": 283,
+        "scheduled": 254,
+        "valid": 252,
+        "valid_with_good_now": 252
+      },
+      "boundary": {
+        "rgb": 280,
+        "good": 278,
+        "inside_good": 278,
+        "multi": 0,
+        "active": 176,
+        "offscreen": 24,
+        "samples": 283,
+        "scheduled": 254,
+        "valid": 252,
+        "valid_with_good_now": 252
+      },
+      "single_step": {
+        "rgb": 280,
+        "good": 278,
+        "inside_good": 278,
+        "multi": 0,
+        "active": 179,
+        "offscreen": 25
+      }
+    }
+  },
+  "max_video_panel_mae": 2.9101,
+  "keyframes": 14,
+  "risk_tests": 75,
+  "expand": false
+}

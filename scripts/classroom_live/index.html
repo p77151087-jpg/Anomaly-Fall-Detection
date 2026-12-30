@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1119">
+<title>FallScope · Live Demo</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="focus" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3m0 8v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="m9 13 3-3 3 3m-3-3v7"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-4v12l-6-4Z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4 20 12 6 20Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7zM19 5v14"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="graph" viewBox="0 0 24 24"><path d="M2 13h5l3-9 4 16 3-10 2 3h3"/></symbol>
+<symbol id="body" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><path d="M3 20v-6q0-3 3-3h12q3 0 3 3v6M7 16v4m10-4v4"/></symbol>
+<symbol id="speed" viewBox="0 0 24 24"><path d="M3 18a10 10 0 1 1 18 0M12 14l5-6"/><circle cx="12" cy="14" r="1.5"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0c0 4 1 5 2 7H3c1-2 2-3 2-7Zm5 10q2 2 4 0"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+</svg>
+<header><div class="bound mast">
+<div class="brand"><svg viewBox="0 0 38 38" class="logo" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#65efca" stroke="none"/><g stroke="#0a2423" stroke-width="2.5"><path d="m7 20 8-7 9 4 6-5m-15 1 2 9-6 8m6-8 9 6"/><circle cx="17.5" cy="7" r="2.2" fill="#0a2423"/><circle cx="17" cy="22" r="2" fill="#0a2423"/></g></svg>FallScope</div>
+<div class="divider"></div><h1 data-msg="title"></h1>
+<div class="space"></div>
+<span class="local"><i></i><span data-msg="private"></span></span>
+<div class="languages"><button id="zh" lang="zh-Hant">中文</button><button id="en" lang="en">EN</button></div>
+<button id="help" class="icon" data-tip="explain"><svg><use href="#info"/></svg></button>
+<button id="full" class="icon" data-tip="full"><svg><use href="#expand"/></svg></button>
+</div></header>
+<main class="bound">
+<section class="toolbar">
+<div class="select"><svg><use href="#camera"/></svg><select id="source" data-tip="source">
+<!-- validation-clips -->
+</select><svg class="down"><use href="#arrow"/></svg></div>
+<button id="open" class="line"><svg><use href="#file"/></svg><span data-msg="pick"></span></button>
+<input type="file" id="fileInput" hidden accept=".mp4,.avi,.mkv,.mov,.m4v,.webm">
+<div class="space"></div>
+<div class="progress" aria-live="polite"><i></i><span id="phase"></span></div>
+<button id="start" class="main"><svg><use href="#play"/></svg><span></span></button>
+</section>
+<p id="error" role="alert" hidden></p>
+<section class="viewer">
+<div class="screens">
+<div class="pane">
+<canvas id="raw" width="640" height="480"></canvas>
+<div class="tag"><b>01</b><span data-msg="input"></span></div>
+<span class="sourceNo" id="frameNo"></span>
+</div>
+<div class="pane" id="right">
+<canvas id="pose" width="640" height="480"></canvas>
+<div class="tag"><b>02</b><span data-msg="output"></span></div>
+<div id="active" class="state"><i></i><span></span></div>
+<div id="wait"><svg><use href="#focus"/></svg><span></span></div>
+<div class="overlay" id="alert" hidden><svg><use href="#bell"/></svg><strong></strong></div>
+<span class="sourceNo" id="trackNo"></span>
+</div>
+</div>
+<div class="transport">
+<button id="back" class="icon" data-tip="prev"><svg><use href="#next"/></svg></button>
+<button id="toggle" class="icon" data-tip="play"><svg><use href="#play"/></svg></button>
+<button id="ahead" class="icon" data-tip="next"><svg><use href="#next"/></svg></button>
+<output id="time">0.000 s</output>
+<div class="bar"><div class="markers" id="marks"></div><input id="seek" type="range" min="0" max="1" step="1" value="0" data-tip="seek"></div>
+<output id="position"></output>
+<select id="speed" data-tip="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select>
+</div>
+</section>
+<section class="metrics">
+<article id="wide"><h2><svg><use href="#graph"/></svg><span data-msg="ae"></span><small>K3</small></h2>
+<div class="meter"><strong>—</strong><span><span data-msg="limit"></span> <b>—</b></span></div>
+<div class="gauge"><div></div><i></i></div><div class="meta"><span data-msg="raw"></span> <b>—</b></div></article>
+<article id="shoulder"><h2><svg><use href="#body"/></svg><span data-msg="shoulder"></span><small>K3</small></h2>
+<div class="meter"><strong>—</strong><span><span data-msg="limit"></span> <b>—</b></span></div>
+<div class="gauge"><div></div><i></i></div><div class="meta"><span data-msg="raw"></span> <b>—</b></div></article>
+<article id="perf"><h2><svg><use href="#speed"/></svg><span data-msg="actual"></span></h2>
+<div class="meter"><strong id="rate">—</strong><span>FPS</span></div><div class="meta" id="perfNote"></div></article>
+<article id="history"><h2><svg><use href="#bell"/></svg><span data-msg="record"></span><span id="total">0</span></h2>
+<div id="entries"></div></article>
+</section>
+<footer><div><b>Wide AE + <span data-msg="short"></span></b> <span class="dim"> / </span> <span data-msg="pipeline"></span></div>
+<button id="details"><span data-msg="details"></span><svg><use href="#arrow"/></svg></button></footer>
+</main>
+<dialog id="modal"><div class="modalhead"><h2 data-msg="explain"></h2><button id="close" class="icon" data-tip="close"><svg><use href="#close"/></svg></button></div>
+<div id="notes"></div><div id="receipt"></div></dialog>
+</body></html>

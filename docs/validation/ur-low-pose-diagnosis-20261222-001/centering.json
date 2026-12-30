@@ -1,0 +1,23 @@
+{
+  "original_rows": 21,
+  "models": 2,
+  "max_untouched_diff": 0.0,
+  "strict": {
+    "strict": true,
+    "key_conversion": null,
+    "sha256": "1cac9a6da99d5d67da8ab58ee7633c5e923d85fba668673f028792819750a149"
+  },
+  "extra_images": {
+    "data/raw/urfall/adl-35/adl-35-cam0-rgb/adl-35-cam0-rgb-081.png": "67977d93c99fbee9707f55af5bff25eaab13b60ff0ecde7120c86cef55fc351a",
+    "data/raw/urfall/adl-35/adl-35-cam0-rgb/adl-35-cam0-rgb-082.png": "a278a24ac7adf70e33745fd4a99a43cb0ef58f3133094854289d5f21efd4365e",
+    "data/raw/urfall/adl-35/adl-35-cam0-rgb/adl-35-cam0-rgb-083.png": "4c6aef46f0de857b66590edd2513e62e1e2eb9e58283afbc941356a2735ae76d",
+    "data/raw/urfall/adl-35/adl-35-cam0-rgb/adl-35-cam0-rgb-084.png": "de9bda484ba12ddf08906f958c9921940e9c774ddf4a2f12963a035d1622aa43",
+    "data/raw/urfall/adl-35/adl-35-cam0-rgb/adl-35-cam0-rgb-085.png": "7befe58892462582966d7b9702190d47b3c3364521c786b3acba2227d9db4fb0",
+    "data/raw/urfall/adl-35/adl-35-cam0-rgb/adl-35-cam0-rgb-086.png": "12ed5455021606b9e82e4661813d195e31a8e206a125e9c38e80f1f534360a87",
+    "data/raw/urfall/adl-35/adl-35-cam0-rgb/adl-35-cam0-rgb-087.png": "6a3099bfd38e0cb9a1c7b20fadf51e851b09d985e7f6a7a2a8c11b764ebdec05",
+    "data/raw/urfall/adl-35/adl-35-cam0-rgb/adl-35-cam0-rgb-088.png": "f70529748ff362cc2f64949fe8a27e3f5960d1ec2085c4ae7fbd872c0969fc70"
+  },
+  "probe_only": true,
+  "run_events": false,
+  "threshold_selected": false
+}

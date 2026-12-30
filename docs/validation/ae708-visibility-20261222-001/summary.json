@@ -1,0 +1,83 @@
+{
+  "batch": "outputs/ae708-visibility-20261222-001/raw-01",
+  "unchanged": 23,
+  "risk_tests": 63,
+  "old_protected": 1765,
+  "old_batch_files": 3587,
+  "new_batch_files": 3618,
+  "n": 23,
+  "detected_falls": 15,
+  "correct_adl": 8,
+  "unknown": 0,
+  "red_falls": 14,
+  "record_falls": 15,
+  "record_adl": 0,
+  "events": 17,
+  "red_before": 306,
+  "red_now": 306,
+  "record_ticks": 493,
+  "record_without_red": 187,
+  "samples": 3377,
+  "rgb": 3373,
+  "valid_windows": 2363,
+  "windows": 2917,
+  "seconds": 140.92790810007136,
+  "fps": 23.934223146240626,
+  "review": [
+    {
+      "id": "fall-09",
+      "event": 1,
+      "track": 1,
+      "at_s": 4.767,
+      "frames": 25,
+      "duration_s": 3.345,
+      "still_paused_after_s": 0.702,
+      "red_at_pause": true,
+      "prior_speed": "1"
+    },
+    {
+      "id": "fall-09",
+      "event": 2,
+      "track": 1,
+      "at_s": 5.9,
+      "frames": 25,
+      "duration_s": 3.373,
+      "still_paused_after_s": 0.706,
+      "red_at_pause": true,
+      "prior_speed": "1"
+    },
+    {
+      "id": "fall-18",
+      "event": 1,
+      "track": 1,
+      "at_s": 1.4,
+      "frames": 25,
+      "duration_s": 3.319,
+      "still_paused_after_s": 2.454,
+      "red_at_pause": true,
+      "prior_speed": "1"
+    },
+    {
+      "id": "fall-19",
+      "event": 1,
+      "track": 1,
+      "at_s": 1.633,
+      "frames": 25,
+      "duration_s": 3.34,
+      "still_paused_after_s": 2.484,
+      "red_at_pause": true,
+      "prior_speed": "1"
+    },
+    {
+      "id": "fall-30",
+      "event": 1,
+      "track": 1,
+      "at_s": 1.7,
+      "frames": 25,
+      "duration_s": 3.337,
+      "still_paused_after_s": 2.392,
+      "red_at_pause": false,
+      "prior_speed": "1"
+    }
+  ]
+}

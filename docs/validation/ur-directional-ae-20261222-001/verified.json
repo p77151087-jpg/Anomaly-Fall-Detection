@@ -1,0 +1,33 @@
+{
+  "signed_tp_tn_fp_fn_unknown": [
+    15,
+    7,
+    1,
+    0,
+    0
+  ],
+  "matched_sampler_epochs": 33,
+  "preserved": 1262,
+  "input_error": 5.764687549536518e-08,
+  "train": 24,
+  "normal_validation": 8,
+  "exact_input_rows": 6001,
+  "best_normal_loss": 0.14435867982973313,
+  "test_arrays": 0,
+  "tp_tn_fp_fn_unknown": [
+    14,
+    8,
+    0,
+    1,
+    0
+  ],
+  "rgb": 3373,
+  "ticks": 3377,
+  "windows": 2917,
+  "events": 16,
+  "scores": 2363,
+  "raw_max_abs": 9.5367431640625e-07,
+  "raw_changed_states": 0,
+  "raw_changed_display": 0,
+  "roundoff_rows": 422
+}

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="49" time="6.885" timestamp="2026-12-22T11:26:35.538453+08:00" hostname="MSI"><testcase classname="tests.test_sample_pose_comparison" name="test_unpad_pixel_centers" time="0.012" /><testcase classname="tests.test_sample_pose_comparison" name="test_detector_expansion_no_mutation" time="0.011" /><testcase classname="tests.test_sample_pose_comparison" name="test_frame_identity_and_pose_control" time="0.002" /><testcase classname="tests.test_sample_pose_comparison" name="test_selection_closed[fall-01]" time="0.001" /><testcase classname="tests.test_sample_pose_comparison" name="test_selection_closed[../fall-19]" time="0.001" /><testcase classname="tests.test_sample_pose_comparison" name="test_selection_closed[adl-01]" time="0.001" /><testcase classname="tests.test_sample_pose_comparison" name="test_selection_closed[FALL-19]" time="0.001" /><testcase classname="tests.test_sample_pose_comparison" name="test_selection_closed[]" time="0.002" /><testcase classname="tests.test_sample_pose_comparison" name="test_split_and_scope" time="0.008" /><testcase classname="tests.test_sample_pose_comparison" name="test_no_overwrite" time="0.008" /><testcase classname="tests.test_sample_pose_metrics" name="test_display_guard_and_unseen_points" time="0.001" /><testcase classname="tests.test_sample_pose_metrics" name="test_window_vs_current_and_no_yolo[6-1]" time="0.011" /><testcase classname="tests.test_sample_pose_metrics" name="test_window_vs_current_and_no_yolo[7-0]" time="0.009" /><testcase classname="tests.test_sample_pose_metrics" name="test_no_cross_track_and_no_overcount" time="0.013" /><testcase classname="tests.test_sample_pose_metrics" name="test_unconfirmed_or_old_never_counts" time="0.005" /><testcase classname="tests.test_sample_pose_metrics" name="test_paired_jitter_breaks_on_gap_and_track_change" time="0.024" /><testcase classname="tests.test_sample_pose_metrics" name="test_causal_repeat_does_not_import_future_frame" time="0.002"><failure message="ZeroDivisionError: division by zero">settings = {'project': {'name': 'fall-detection-anomaly', 'seed': 42}, 'runtime': {'device': 'auto', 'num_workers': 0, 'torch_thr...anifest': 'weights/sample-human-manifest.json', 'upstream_dir': 'third_party/human', 'backbone': 'resnet50', ...}, ...}
+
+    def test_causal_repeat_does_not_import_future_frame(settings):
+        rows = sequence(4)
+        rows[1]["ms"] = 34
+&gt;       _, _, ticks, _ = measure("fixture", rows, "current", settings)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_sample_pose_metrics.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+sid = 'fixture'
+rows = [{'fid': 1, 'ms': 0.0, 'estimated': False, 'yolo': [], ...}, {'fid': 2, 'ms': 34, 'estimated': False, 'yolo': [], ...}... 66.66666666666667, 'estimated': False, 'yolo': [], ...}, {'fid': 4, 'ms': 100.0, 'estimated': False, 'yolo': [], ...}]
+arm = 'current'
+cfg = {'project': {'name': 'fall-detection-anomaly', 'seed': 42}, 'runtime': {'device': 'auto', 'num_workers': 0, 'torch_thr...anifest': 'weights/sample-human-manifest.json', 'upstream_dir': 'third_party/human', 'backbone': 'resnet50', ...}, ...}
+
+    def measure(sid, rows, arm, cfg):
+        grid = CausalResampler(30, "bounded_jitter", 0.0)
+        builder = WindowBuilder(cfg)
+        raw, ticks, ends = [], [], []
+        for i, row in enumerate(rows):
+            frame, poses = obs(sid, i, row, arm, cfg)
+            raw.append(source_record(frame, poses, row, arm, cfg))
+            for tick in grid.push(frame, poses):
+                windows = builder.push(tick)
+                good = {p.track_id for p in tick.poses if p.quality == "valid"}
+                line = {
+                    "sid": sid,
+                    "arm": arm,
+                    "tick": tick.sample_index,
+                    "ms": tick.timestamp_ms,
+                    "source": tick.source_frame_id,
+                    "missing": int(tick.missing),
+                    "repeated": int(tick.repeated),
+                    "good": int(bool(good)),
+                }
+                ticks.append(line)
+                if windows:
+                    valid = {w.track_id for w in windows if w.quality == "valid"}
+                    ends.append(
+                        dict(
+                            **line,
+                            valid=int(bool(valid)),
+                            valid_good=int(bool(valid &amp; good)),
+                            valid_count=len(valid),
+                            status="|".join(f"{w.track_id}:{w.quality}" for w in windows),
+                        )
+                    )
+        cfg_counts = Counter(t["stage"] for t in raw)
+        n = sum(r["tracks"] for r in raw)
+        active = [r for r in ends if r["valid"]]
+        result = dict(
+            sid=sid,
+            arm=arm,
+            rgb=len(raw),
+            no_yolo=sum(not x["yolo"] for x in raw),
+            no_pose=sum(not x["tracks"] for x in raw),
+            multi=sum(x["tracks"] &gt; 1 for x in raw),
+            observed_poses=n,
+            low=cfg_counts["low_confidence"],
+            good=cfg_counts["good"],
+            no_crop=cfg_counts["no_crop"],
+            no_pose_after_nms=cfg_counts["no_pose_after_nms"],
+            tentative=cfg_counts["tentative"],
+            unmatched=cfg_counts["no_confirmed_update"],
+            max_no_pose_run=longest([not r["tracks"] for r in raw]),
+            max_bad_run=longest([not r["good"] for r in raw]),
+            yolo_absent_good=sum(not r["yolo"] and r["good"] for r in raw),
+            yolo_present_bad=sum(bool(r["yolo"]) and not r["good"] for r in raw),
+            mean_conf=sum((r["mean_conf"] or 0) * r["tracks"] for r in raw) / n,
+            **{
+                k: sum(r[k] for r in raw)
+                for k in (
+                    "measured",
+                    "reliable",
+                    "offscreen_reliable",
+                    "demo_dots",
+                    "loose_dots",
+                    "extra_low",
+                    "extra_frame_gate",
+                )
+            },
+            loose_only_frames=sum(r["loose_dots"] &gt; 0 and r["demo_dots"] == 0 for r in raw),
+            samples=len(ticks),
+            scheduled=len(ends),
+            valid=len(active),
+            valid_with_good_now=sum(r["valid_good"] for r in ends),
+&gt;           coverage=len(active) / len(ends),
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+            last_valid_ms=active[-1]["ms"] if active else None,
+        )
+E       ZeroDivisionError: division by zero
+
+scripts\sample_pose\measure.py:212: ZeroDivisionError</failure></testcase><testcase classname="tests.test_skeleton_timing" name="test_layout_shoulders_and_upstream_numeric_parity" time="0.532" /><testcase classname="tests.test_skeleton_timing" name="test_degenerate_not_formal_features[zero_span]" time="0.001" /><testcase classname="tests.test_skeleton_timing" name="test_degenerate_not_formal_features[nan]" time="0.001" /><testcase classname="tests.test_skeleton_timing" name="test_degenerate_not_formal_features[inf]" time="0.001" /><testcase classname="tests.test_skeleton_timing" name="test_quality_ratio_missing_and_global_endpoints" time="0.005" /><testcase classname="tests.test_skeleton_timing" name="test_track_and_sequence_boundaries" time="0.001" /><testcase classname="tests.test_skeleton_timing" name="test_resampling_no_future_and_gap" time="0.001" /><testcase classname="tests.test_skeleton_timing" name="test_future_changes_do_not_change_earlier_windows" time="0.006" /><testcase classname="tests.test_sample_human" name="test_track_crop_proposals_are_bounded_and_do_not_change_observations" time="0.002" /><testcase classname="tests.test_sample_human" name="test_track_proposals_are_opt_in_and_change_cache_identity" time="0.005" /><testcase classname="tests.test_dense_schedule" name="test_stride_only_reuse_preserves_rejection_of_quality_and_tracking_changes" time="0.001" /><testcase classname="tests.test_dense_schedule" name="test_dense_windows_match_sparse_and_still_reject_missing_pose" time="0.009" /><testcase classname="tests.test_dense_schedule" name="test_k3_confirmation_obeys_candidate_cadence_and_gap_reset[1]" time="0.001" /><testcase classname="tests.test_dense_schedule" name="test_k3_confirmation_obeys_candidate_cadence_and_gap_reset[2]" time="0.000" /><testcase classname="tests.test_dense_schedule" name="test_k3_confirmation_obeys_candidate_cadence_and_gap_reset[5]" time="0.000" /><testcase classname="tests.test_classroom_live" name="test_low_confidence_and_no_person_hide_current_not_history" time="0.001" /><testcase classname="tests.test_classroom_live" name="test_track_selection_never_combines_scores" time="0.001" /><testcase classname="tests.test_classroom_live" name="test_unmeasured_or_offscreen_points_are_hidden" time="0.001" /><testcase classname="tests.test_classroom_live" name="test_only_exact_presets_with_matching_validation_identity" time="0.000" /><testcase classname="tests.test_classroom_live" name="test_grouped_menu_has_one_option_per_validation_clip" time="0.001" /><testcase classname="tests.test_classroom_live" name="test_split_must_be_complete_unique_and_safe" time="0.001" /><testcase classname="tests.test_classroom_live" name="test_split_digest_mismatch_fails_before_reading_metadata" time="0.001" /><testcase classname="tests.test_classroom_live" name="test_no_ur_file_aliases_or_cached_inputs[fall-19.mp4]" time="0.001" /><testcase classname="tests.test_classroom_live" name="test_no_ur_file_aliases_or_cached_inputs[adl-14-output.mp4]" time="0.000" /><testcase classname="tests.test_classroom_live" name="test_no_ur_file_aliases_or_cached_inputs[FALL_23.mov]" time="0.000" /><testcase classname="tests.test_classroom_live" name="test_no_ur_file_aliases_or_cached_inputs[file.csv]" time="0.000" /><testcase classname="tests.test_classroom_live" name="test_no_ur_file_aliases_or_cached_inputs[sample.npz]" time="0.001" /><testcase classname="tests.test_classroom_live" name="test_no_ur_file_aliases_or_cached_inputs[a.txt]" time="0.001" /><testcase classname="tests.test_classroom_live" name="test_no_ur_file_aliases_or_cached_inputs[demo.avi.exe]" time="0.001" /><testcase classname="tests.test_classroom_live" name="test_local_video_support" time="0.005" /><testcase classname="tests.test_classroom_live" name="test_output_collision_fails_closed" time="0.013" /><testcase classname="tests.test_classroom_live" name="test_no_cross_origin_arbitrary_video_or_concurrent_model_calls" time="0.953" /></testsuite></testsuites>

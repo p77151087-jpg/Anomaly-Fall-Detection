@@ -1,0 +1,60 @@
+{
+  "movie": "UR_Fall_AE_Shoulder_5min_zh-TW.mp4",
+  "sha256": "6e2b487db24a63b7d4f2390a110c3614b106b424c64fedc171de2d80ff8c5dfe",
+  "fps": 30,
+  "frames": 9000,
+  "seconds": 300.0,
+  "input_lock_unchanged": true,
+  "loss_log_sha256": "e82cee506fd67a0564ad8ea11d63d78829f734393dd284d83b977ad7dbd02091",
+  "loss_best": {
+    "epoch": "24",
+    "train_loss": "0.05247021212133488",
+    "val_normal_loss": "0.11561636645647096",
+    "seconds": "0.2550385999493301"
+  },
+  "loss_frames": 540,
+  "clip_hashes": {
+    "outputs/ur-course-voice-20261220-001/Loss_zh-TW_18s.mp4": "cd03cedd388e193b6936bd6ff0f14379d2b83cb3a3531023f9d310c59530fd24",
+    "outputs/ur-course-voice-20261220-001/Shoulders_zh-TW_18s.mp4": "9a2006de67f247b640e2f59504b23e0301e8b4e7eef95b2bd7b9e575a1110035"
+  },
+  "replay_frames": 2790,
+  "status_counts": {
+    "warming_up": 416,
+    "unknown": 457,
+    "normal": 1522,
+    "suspected_fall": 395
+  },
+  "original_speed_alert_indices": {
+    "fall-19": [
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+    ],
+    "adl-35": [],
+    "fall-27": [
+      72,
+      73,
+      77
+    ],
+    "adl-14": [
+      167,
+      168
+    ]
+  },
+  "maximum_status_channel_error": 12.0,
+  "caption_count": 64,
+  "minimum_caption_iou": 0.986446670595168,
+  "minimum_size": 40,
+  "audio": {
+    "decoded_seconds": 300.0106666666667,
+    "peak_dbfs": -1.6153855668515191,
+    "minimum_voice_correlation": 0.9783489024216135
+  },
+  "new_training": false,
+  "new_inference": false,
+  "new_test_evaluation": false
+}

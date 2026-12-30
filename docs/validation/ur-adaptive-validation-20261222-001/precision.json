@@ -1,0 +1,10 @@
+{
+  "poses": 3302,
+  "scored": 2250,
+  "all_points_and_cast_boxes_match": true,
+  "maximum_absolute_error": {
+    "live_height": 6.802891105994746e-08,
+    "cached_float32_difference": 0.0,
+    "cached_float64_difference": 1.747196259893613e-08
+  }
+}

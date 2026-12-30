@@ -1,0 +1,369 @@
+{
+  "lock": "1225baaded86f42cc1fe56e52f18ff69b7624dd2e41cb2318527f3a9fc247417",
+  "protected": 2856,
+  "tests": 155,
+  "pilot": 349,
+  "frames": 791,
+  "frame_records": 4746,
+  "replayed": {
+    "main": 3955,
+    "protected_crop": 53,
+    "retry": 112,
+    "accepted": 5
+  },
+  "endpoints": 3720,
+  "window_inputs": 3224,
+  "max_panel_mae": 3.2594,
+  "clips": {
+    "fall-19": {
+      "current": {
+        "valid": 23,
+        "valid_good": 21,
+        "multi": [],
+        "main_gaps": [
+          54,
+          55,
+          59
+        ],
+        "active_including_tentative": []
+      },
+      "associate": {
+        "valid": 23,
+        "valid_good": 21,
+        "multi": [],
+        "main_gaps": [
+          54,
+          55,
+          68
+        ],
+        "active_including_tentative": []
+      },
+      "local_readout": {
+        "valid": 23,
+        "valid_good": 21,
+        "multi": [],
+        "main_gaps": [
+          54,
+          55,
+          68
+        ],
+        "active_including_tentative": [],
+        "same": 23
+      },
+      "parallel_readout": {
+        "valid": 23,
+        "valid_good": 21,
+        "multi": [],
+        "main_gaps": [
+          54,
+          55,
+          68
+        ],
+        "active_including_tentative": [],
+        "same": 23
+      },
+      "local_feedback": {
+        "valid": 23,
+        "valid_good": 21,
+        "multi": [],
+        "main_gaps": [
+          54,
+          55,
+          68
+        ],
+        "active_including_tentative": [],
+        "same": 23
+      },
+      "parallel_feedback": {
+        "valid": 23,
+        "valid_good": 21,
+        "multi": [],
+        "main_gaps": [
+          54,
+          55,
+          68
+        ],
+        "active_including_tentative": [],
+        "same": 23
+      }
+    },
+    "fall-18": {
+      "current": {
+        "valid": 16,
+        "valid_good": 12,
+        "multi": [],
+        "main_gaps": [
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65
+        ],
+        "active_including_tentative": []
+      },
+      "associate": {
+        "valid": 19,
+        "valid_good": 13,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": []
+      },
+      "local_readout": {
+        "valid": 19,
+        "valid_good": 13,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [],
+        "same": 19
+      },
+      "parallel_readout": {
+        "valid": 19,
+        "valid_good": 13,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [],
+        "same": 19
+      },
+      "local_feedback": {
+        "valid": 19,
+        "valid_good": 13,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [],
+        "same": 19
+      },
+      "parallel_feedback": {
+        "valid": 19,
+        "valid_good": 13,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [],
+        "same": 19
+      }
+    },
+    "fall-30": {
+      "current": {
+        "valid": 26,
+        "valid_good": 20,
+        "multi": [],
+        "main_gaps": [
+          58
+        ],
+        "active_including_tentative": []
+      },
+      "associate": {
+        "valid": 39,
+        "valid_good": 33,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": []
+      },
+      "local_readout": {
+        "valid": 39,
+        "valid_good": 33,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [],
+        "same": 39
+      },
+      "parallel_readout": {
+        "valid": 39,
+        "valid_good": 33,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [],
+        "same": 39
+      },
+      "local_feedback": {
+        "valid": 39,
+        "valid_good": 33,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [],
+        "same": 39
+      },
+      "parallel_feedback": {
+        "valid": 39,
+        "valid_good": 33,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [],
+        "same": 39
+      }
+    },
+    "fall-09": {
+      "current": {
+        "valid": 133,
+        "valid_good": 127,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [
+          157,
+          162,
+          166
+        ]
+      },
+      "associate": {
+        "valid": 133,
+        "valid_good": 127,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [
+          166
+        ]
+      },
+      "local_readout": {
+        "valid": 154,
+        "valid_good": 149,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [
+          166
+        ],
+        "same": 123
+      },
+      "parallel_readout": {
+        "valid": 154,
+        "valid_good": 148,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [
+          166
+        ],
+        "same": 124
+      },
+      "local_feedback": {
+        "valid": 154,
+        "valid_good": 149,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [
+          166
+        ],
+        "same": 118
+      },
+      "parallel_feedback": {
+        "valid": 154,
+        "valid_good": 148,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [
+          166,
+          167
+        ],
+        "same": 119
+      }
+    },
+    "fall-08": {
+      "current": {
+        "valid": 60,
+        "valid_good": 60,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": []
+      },
+      "associate": {
+        "valid": 60,
+        "valid_good": 60,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": []
+      },
+      "local_readout": {
+        "valid": 60,
+        "valid_good": 60,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [],
+        "same": 60
+      },
+      "parallel_readout": {
+        "valid": 60,
+        "valid_good": 60,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [],
+        "same": 60
+      },
+      "local_feedback": {
+        "valid": 60,
+        "valid_good": 60,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [],
+        "same": 60
+      },
+      "parallel_feedback": {
+        "valid": 60,
+        "valid_good": 60,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [],
+        "same": 60
+      }
+    },
+    "adl-35": {
+      "current": {
+        "valid": 252,
+        "valid_good": 252,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": []
+      },
+      "associate": {
+        "valid": 252,
+        "valid_good": 252,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": []
+      },
+      "local_readout": {
+        "valid": 252,
+        "valid_good": 252,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [],
+        "same": 252
+      },
+      "parallel_readout": {
+        "valid": 252,
+        "valid_good": 252,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [],
+        "same": 252
+      },
+      "local_feedback": {
+        "valid": 252,
+        "valid_good": 252,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [],
+        "same": 252
+      },
+      "parallel_feedback": {
+        "valid": 252,
+        "valid_good": 252,
+        "multi": [],
+        "main_gaps": [],
+        "active_including_tentative": [],
+        "same": 252
+      }
+    }
+  },
+  "expand": "local_readout"
+}

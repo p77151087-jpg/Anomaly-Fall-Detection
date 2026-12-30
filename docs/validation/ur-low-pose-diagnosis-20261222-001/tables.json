@@ -1,0 +1,32 @@
+{
+  "parents_verified": 1494,
+  "rgb_pins": 32,
+  "valid_track_windows": 2363,
+  "valid_endpoints": 2287,
+  "k3_endpoints": 2237,
+  "scheduled": 2710,
+  "validation": {
+    "signed": {
+      "TP": 15,
+      "TN": 7,
+      "FP": 1,
+      "FN": 0,
+      "unknown": 0,
+      "accuracy": 0.9565217391304348,
+      "fall_f1": 0.967741935483871,
+      "events": 17,
+      "visible_falls": 12
+    },
+    "directional": {
+      "TP": 14,
+      "TN": 8,
+      "FP": 0,
+      "FN": 1,
+      "unknown": 0,
+      "accuracy": 0.9565217391304348,
+      "fall_f1": 0.9655172413793104,
+      "events": 16,
+      "visible_falls": 12
+    }
+  }
+}

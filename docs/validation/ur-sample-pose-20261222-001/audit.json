@@ -1,0 +1,83 @@
+{
+  "lock": "39e9f391bb69c643f66cf6e6cd0a2d65601ba0787e5acc325bd931864db8e579",
+  "source_frame_count": 791,
+  "causal_samples": 794,
+  "endpoints": 620,
+  "verified_arm_endpoints": 3100,
+  "counts": {
+    "fall-19": {
+      "current": 23,
+      "sample": 22,
+      "gain": 0,
+      "loss": 1,
+      "raw224": 22,
+      "pad256": 22,
+      "pad3": 22
+    },
+    "fall-18": {
+      "current": 16,
+      "sample": 34,
+      "gain": 18,
+      "loss": 0,
+      "raw224": 15,
+      "pad256": 23,
+      "pad3": 24
+    },
+    "fall-30": {
+      "current": 26,
+      "sample": 27,
+      "gain": 1,
+      "loss": 0,
+      "raw224": 23,
+      "pad256": 39,
+      "pad3": 25
+    },
+    "fall-09": {
+      "current": 133,
+      "sample": 154,
+      "gain": 21,
+      "loss": 0,
+      "raw224": 127,
+      "pad256": 154,
+      "pad3": 154
+    },
+    "fall-08": {
+      "current": 60,
+      "sample": 60,
+      "gain": 0,
+      "loss": 0,
+      "raw224": 60,
+      "pad256": 60,
+      "pad3": 60
+    },
+    "adl-35": {
+      "current": 252,
+      "sample": 252,
+      "gain": 0,
+      "loss": 0,
+      "raw224": 252,
+      "pad256": 252,
+      "pad3": 252
+    }
+  },
+  "totals": {
+    "current": 510,
+    "sample": 549,
+    "raw224": 499,
+    "pad256": 550,
+    "pad3": 537,
+    "gain": 40,
+    "loss": 1
+  },
+  "csv_replay_equal": true,
+  "protected": 969,
+  "video": {
+    "frames": 791,
+    "fps": 15,
+    "max_thumbnail_mae": 5.245416666666666
+  },
+  "viewer_modes": 18,
+  "test_data": false,
+  "fit": false,
+  "anomaly_inference": false
+}

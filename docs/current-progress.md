@@ -1,5 +1,17 @@
 <!-- course-alignment-next -->
 
+## 凍結 wide AE＋雙肩，完成原 23 支 Test（2026-12-19）
+
+本次新增一次使用者授權的 Test 評估。沿用真實骨架與 ST-GCN 快取，每支只推論一次。合併版 **22/23（95.65%）、Fall F1 0.9677、Recall 15/15、Precision 15/16**，誤報 1、漏報 0、unknown 0。原 wide AE 在同批 Test 為 18/23、F1 0.8000，原漏報 5 支全部補回，新增正常下蹲 adl-14 誤報。兩版皆檢出的 10 支首警示中位提早 0.367 秒，事件由 11 增至 27 次。這批 Test 先前已查看，沒有新增人工跌倒時間真值。
+
+未重訓、重新校準或依 Test 更換預設。正式 Notebook 與五分鐘影片仍暫緩。下方「未跑 Test」保留為當時紀錄。[完整評估與只讀命令](ur-wide-shoulder-test-20261219.md) · [六支判定改變的原圖](../outputs/ur-wide-shoulder-test-20261219-001/case-review.html) · [逐片比較](../outputs/ur-wide-shoulder-test-20261219-001/paired-comparison.csv)
+
+## 四段雙肩警示已完成 AI 覆核（2026-12-19）
+
+fall-19、09、18、30 的四次首警示均由雙肩分支觸發，當前警示均可見。原片 420 幀的狀態與事件歷史符合 CSV。fall-19 在 1.500 秒進入警示，原第 45 幀的骨架錯位標註仍保留。另存 AI 覆核 JSON 及 30 秒中文慢放，沒有新增本人簽認或時間真值。未重訓、未跑 Test，原預設不變，正式 Notebook 與五分鐘影片仍暫緩。
+
+[本機慢放](http://127.0.0.1:8852/index.html) · [四段覆核結果與驗證命令](ur-shoulder-ai-review-20261219.md)
+
 ## Git 一鍵建置與公開模型已發布（2026-11-16）
 
 Windows x64 現在可從 GitHub clone 後直接執行 `start.cmd`，自動安裝專案內 uv／Python 3.11.16／固定套件，取得既有模型、四份預訓練資源與 Train adl-05／Validation fall-02，再產生並開啟 demo。原 baseline 與研究設定保留，支援自己的影片、CPU／CUDA、只建置與離線只讀檢查。Git 不放權重、raw、快取或環境；使用者已明確授權的模型套件發布於 [teammate-runtime-v1](https://github.com/p77151087-jpg/Anomaly-Fall-Detection/releases/tag/teammate-runtime-v1)，匿名下載 HTTP200／SHA256 與 39 個相對路徑逐檔核對通過，套件 2,057,242 bytes。

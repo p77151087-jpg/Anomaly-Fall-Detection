@@ -1,0 +1,21 @@
+{
+  "Classroom-AE708-Alerts.cmd": "19351c2b817c7e264ce3dfb2aec5ae15ec1ff89215cc678ac22307f212b4b790",
+  "docs/ae708-visibility-20261222-plan.md": "f27b991b9ebe5b49c0cb704898af0cb4a2f3cb30517cb80e3c3bc6f5fc68235f",
+  "docs/ae708-visibility-20261222.md": "fdd95474d343a890b8858b6c10c6cf4259f2ee94ddade99cadb9629d3a51a7f9",
+  "docs/validation/ae708-visibility-20261222-001/acceptance-results.md": "c8f5e1b53bc13fcfaf9ea7a0e638825ab1fafb622a8b132f7e3fcfa44799afba",
+  "docs/validation/ae708-visibility-20261222-001/clips.csv": "a45b1b88cd42f85aa82bdd7c922ae864080c85f69bbd03d5c6f4119985c2c4df",
+  "docs/validation/ae708-visibility-20261222-001/current-progress.md": "48c63aa47ec498dc2d427eeedee3094993b46dab6c44e6b4599bc16f12f2c04b",
+  "docs/validation/ae708-visibility-20261222-001/risk-final.xml": "40481327344a8ce571e765ac3aaeca347c0ebe13d7e006374bfcb0b767501d60",
+  "docs/validation/ae708-visibility-20261222-001/risk.xml": "e8f0ac0ba8d7b1e8921df6abd95547070fdb7debf72e9652232511f03015ba2b",
+  "docs/validation/ae708-visibility-20261222-001/summary.json": "184acee400ae77b68f0b4bb6c6865c902de73e6513735684ab627685aa8e804e",
+  "outputs/ae708-visibility-20261222-001/fixture-03/complete.json": "ca9dd4ef0b82b099c56ecaf3af7ec712764f2dd7adb824178a14dc00a5df0537",
+  "outputs/ae708-visibility-20261222-001/raw-01/complete.json": "722a8abd824e35c42cd19a43db3b77f109c9dffb4768e2f012267f21efc45434",
+  "scripts/ae708_visibility/__init__.py": "5edfceeb54394ad28ced216685ac393962109cbc0a18fa73700090f1fae8237b",
+  "scripts/ae708_visibility/exercise.py": "bd60ed2c1586555fb272b0b8a3f7e575ac8a2a3399932c252d174e11432d3821",
+  "scripts/ae708_visibility/notice.css": "729d241e4f36d74c59779389527988f6363341ead8ef062fcf67fe9ed667106c",
+  "scripts/ae708_visibility/notice.html": "63cf7ed4ae2ac249aca671e0ccd368c6afab7f35dfe1e5b58b7f1749f29c7b12",
+  "scripts/ae708_visibility/notice.js": "a51e1564f351e866a231971faf23e780afe63b1a4d1001fa928a5600e8fcbcbf",
+  "scripts/ae708_visibility/server.py": "d91bdfca0829c7f42ef5c48798e502d4bf1a9869685637198944667fae0a8e8d",
+  "scripts/ae708_visibility/verify.py": "1859b5866f1ec185242636757e7e5257f422f99492ed75363e66133f7e100479",
+  "tests/test_ae708_visibility.py": "ecc19f2923433ec9f58c42b59ef779bf59620bb3fe39cfd72489cd8157f304be"
+}

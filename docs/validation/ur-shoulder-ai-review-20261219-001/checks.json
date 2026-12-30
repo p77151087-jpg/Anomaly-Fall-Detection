@@ -1,0 +1,46 @@
+{
+  "scope": "validation_display_only",
+  "human_attested": false,
+  "ai_samples": 72,
+  "aggregate": {
+    "frames": 420,
+    "window_rows": 304,
+    "event_count": 6,
+    "visible_event_starts": 5,
+    "active_samples": 33,
+    "current_alert_frames": 31,
+    "withheld_samples": 2,
+    "panel_max_mae": 4.08171
+  },
+  "verified_old_sources": 312,
+  "ai_json_rejected_by_human_validator": true,
+  "blocked_overwrite_unchanged_files": 5,
+  "synthetic": {
+    "tests/test_shoulder_display_review.py": 21
+  },
+  "real_feature_smoke": "not run",
+  "real_end_to_end": "not run",
+  "derived_replay": {
+    "frames": 904,
+    "fps": 30,
+    "map_rows": 175,
+    "worst_region_channel_mae": 3.0952818920210223,
+    "read_only_verify_passed": true
+  },
+  "http": {
+    "range": "100-199",
+    "status": 206,
+    "length": 100
+  },
+  "browser": {
+    "checked": [
+      "fall-19 first",
+      "fall-09 first",
+      "fall-18 change",
+      "fall-30 change"
+    ],
+    "stopped_on": "fall-19 first"
+  },
+  "graph": "Tier 2. Observed metadata_match for original review and audit plus replay. Outputs excluded. Later server script and docs checked directly after MCP transport closed.",
+  "test_access": false
+}

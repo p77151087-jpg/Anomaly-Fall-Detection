@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>骨架裁切對照 · UR Validation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#112b3b;font:15px/1.55 "Segoe UI","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1280px;margin:auto;padding:20px 30px 32px}header,nav,footer,.head,.ctrl,.times{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:12px}h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:.02em}h2{font-size:18px}small,footer,p{font-size:13px;color:#466173}.tag{font-weight:700;color:#096b63;font-size:12px;letter-spacing:.08em}button,select{font:inherit;border:1px solid #bdcbd3;color:inherit;background:white;padding:7px 13px;border-radius:7px;cursor:pointer;white-space:nowrap}button:hover{border-color:#007667}button:focus-visible,select:focus-visible{outline:3px solid #f09a39}button[aria-pressed=true],#play{background:#123547;color:white;border-color:#123547}nav{border-block:1px solid #d4e0e4;padding:12px 0;margin-bottom:14px}nav div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+article,.player{background:white;border:1px solid #d5dfe4;overflow:hidden;border-radius:12px}
+.head{padding:10px 15px;border-top:4px solid #315c87}.new .head{border-top-color:#078876}.head b{color:#15534b}
+img{background:#132935;display:block;width:100%;aspect-ratio:4/3;object-fit:contain}
+.data{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:9px 14px;gap:6px;font-size:13px}.data b{display:block;font-size:17px}
+.state{padding:6px 14px;font-size:14px;font-weight:600;background:#eef3f7}.alarm{color:#a51d29;background:#ffe7e4}.masked{color:#7b4500;background:#fff1d2}.player{margin-top:14px;padding:12px 16px}.ctrl{justify-content:flex-start}.ctrl b{margin-right:auto}input{width:100%;cursor:pointer;accent-color:#0a7f70;margin:8px 0 0}canvas{width:100%;height:90px;display:block;cursor:crosshair}.times{font-size:13px}.keys{display:flex;flex-wrap:wrap;gap:15px}.keys b{border-left:10px solid #315c87;padding-left:5px}.keys b+b{border-color:#078876}.keys b+b+b{border-color:#b6690f}
+footer{margin-top:10px}details{margin-top:15px;overflow:auto}summary{cursor:pointer;font-weight:600}table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;white-space:nowrap}th,td{border-bottom:1px solid #d1dee5;padding:6px 12px}th:first-child,td:first-child{text-align:left}
+@media(max-width:780px){main{padding:12px}.panes{grid-template-columns:1fr;gap:10px}h1{font-size:22px}.ctrl{gap:6px}button,select{padding:7px 9px}.data b{font-size:15px}.data{padding:7px 10px}.head{padding:6px 10px}}
+</style>
+<main><header><div><div class="tag">UR-FALL　/　VALIDATION　·　23 支影片</div><h1>自適應裁切前後對照</h1></div><div><b id="stat"></b><p>固定模型與門檻　｜　離線回放　｜　未執行 Test</p></div></header>
+<nav><div><label for="sid">影片</label><select id="sid"></select><button id="wide">Wide AE</button><button id="pair">AE＋雙肩</button></div>
+<div><button id="first">跳至事件</button><button id="shown">跳至可見警示</button><button id="diff">找下一個差異</button></div></nav>
+<div class="panes"><article></article><article class="new"></article></div>
+<div class="player"><div class="ctrl"><button id="play">播放</button><button id="left" aria-label="上一格">−1 格</button><button id="right" aria-label="下一格">+1 格</button><select id="rate" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select><b id="clock"></b><span id="msg" role="status"></span></div>
+<input id="seek" type="range" min="0" step="1" aria-label="同步時間軸">
+<canvas id="trace" width="2200" height="160" aria-label="兩種裁切的 K3 最高門檻比值"></canvas>
+<div class="times"><div class="keys"><b>原流程</b><b>自適應</b><b>門檻 1</b></div><p>各軌 K3 最高比值，超過 1 觸發。斷線代表無可用分數。</p></div></div>
+<footer><span>時間採 30 Hz 取樣軸。FPS 為實跑吞吐量，回放速度獨立。分數為門檻比值，並非機率。</span><span>綠色骨架符合品質規則，紅色提示代表當下可見警示。</span></footer>
+<details><summary>查看四組實跑結果與分母</summary><table><thead><tr><th>流程與模型</th><th>判對</th><th>F1</th><th>誤報</th><th>漏報</th><th>未知</th><th>良好幀</th><th>合法端點</th><th>FPS</th></tr></thead><tbody></tbody></table><p>23 支包含 15 支跌倒、8 支日常活動。良好幀至少有一副合格骨架，合法端點至少有一軌通過。FPS 含解碼、推論、畫圖與寫出 JPEG。此回放不替換課堂 Live Demo。</p></details>
+</main>
+<script>
+"use strict";
+const {data,metrics,tag}=DATA_HERE;
+const $=id=>document.getElementById(id),sel=$("sid"),seek=$("seek"),canvas=$("trace"),ctx=canvas.getContext("2d"),panels=[...document.querySelectorAll("article")];
+const name=m=>(m.startsWith("current")?"原流程":"自適應裁切")+" · "+(m.endsWith("wide")?"Wide AE":"AE＋雙肩");
+const sec=ms=>ms===""?"無":(ms/1000).toFixed(3)+" s";
+for(const s of Object.keys(data))sel.add(new Option(s+"　"+(s.startsWith("adl")?"日常":"跌倒"),s));
+for(const x of metrics)document.querySelector("tbody").insertAdjacentHTML("beforeend","<tr>"+[name(x.mode),x.correct+"/"+x.total,x.f1.toFixed(4),x.fp,x.fn,x.total-x.known,x.good+"/"+x.rgb,x.valid+"/"+x.scheduled,x.fps.toFixed(2)].map(v=>"<td>"+v+"</td>").join("")+"</tr>");
+sel.value="fall-09";
+let model="wide",k=0,size=0,tracks=[],playing=false,handle=0;
+function stop(){playing=false;cancelAnimationFrame(handle);$("play").textContent="播放"}
+function change(){
+ stop();$("msg").textContent="";
+ for(const id of ["wide","pair"])$(id).setAttribute("aria-pressed",id===model);
+ const modes=["current-"+model,"adaptive-"+model];
+ tracks=modes.map(m=>data[sel.value][m]);size=tracks[0].grid.length;seek.max=size-1;
+ $("stat").textContent="影片判對　"+modes.map(m=>metrics.find(x=>x.mode===m).correct+" / 23").join("　→　");
+ tracks.forEach(({meta:m},j)=>{
+ panels[j].innerHTML='<div class="head"><h2>'+name(m.mode)+'</h2><b>'+({"0":"判定正常","1":"判定跌倒","unknown":"無法判定"}[m.prediction])+'　'+Number(m.fps).toFixed(2)+' FPS</b></div><img alt="'+name(m.mode)+'骨架警示"><div class="state"></div><div class="data">'+[["良好幀",m.good+"/"+m.rgb],["合法端點",m.valid+"/"+m.scheduled],["首次事件",sec(m.first_alarm_ms)],["首次可見",sec(m.first_visible_ms)]].map(([a,b])=>"<div>"+a+"<b>"+b+"</b></div>").join("")+"</div>";
+ });
+ const at=tracks[1].grid.findIndex(x=>x[1]);
+ show(at<0?0:at)
+}
+function show(i){
+ k=Math.min(Math.max(0,i),size-1);seek.value=k;
+ $("clock").textContent=(k/30).toFixed(3)+" s　·　第 "+(k+1)+" / "+size+" 格　·　RGB "+(tracks[0].grid[k][0]||"缺幀");
+ tracks.forEach((v,j)=>{
+ const img=panels[j].querySelector("img"),bar=panels[j].querySelector(".state");
+ img.src="../../runs/"+tag+"/forward/"+sel.value+"/"+v.meta.mode+"/frames/"+String(k).padStart(5,"0")+".jpg";
+ const vis=v.grid[k][1],act=v.active[k],val=v.score[k];
+ bar.className="state"+(vis?" alarm":act?" masked":"");
+ bar.textContent=(vis?"畫面警示":act?"有事件，當下缺少合格骨架":val!==null?"未觸發":"暫無 K3")+"　·　"+(val===null?"—":val.toFixed(4)+" × 門檻");
+ });
+ const W=canvas.width,H=canvas.height,dx=(W-16)/(size-1),max=Math.max(1.4,...tracks.flatMap(v=>v.score))*1.05;
+ ctx.clearRect(0,0,W,H);
+ function rule(x,y,u,v,c){ctx.beginPath();ctx.strokeStyle=c;ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()}
+ ctx.lineWidth=3;ctx.setLineDash([10,8]);rule(8,H-6-(H-14)/max,W-8,H-6-(H-14)/max,"#b6690f");ctx.setLineDash([]);
+ tracks.forEach((v,j)=>{
+  ctx.lineWidth=j?4:8;ctx.strokeStyle=j?"#078876":"#315c87";ctx.beginPath();let draw=false;
+  v.score.forEach((z,t)=>{if(z===null){draw=false;return}ctx[draw?"lineTo":"moveTo"](8+t*dx,H-6-z*(H-14)/max);draw=true});ctx.stroke();
+ });
+ ctx.lineWidth=3;rule(8+k*dx,0,8+k*dx,H,"#102839")
+}
+function jump(i){stop();$("msg").textContent=i<0?"本段無符合項目":"";if(i>=0)show(i)}
+$("diff").onclick=()=>{let [a,b]=tracks;for(let x=1;x<=size;x++){let i=(x+k)%size;if(a.active[i]!==b.active[i]||a.grid[i][1]!==b.grid[i][1]||((a.score[i]===null)!==(b.score[i]===null)))return jump(i)}jump(-1)};
+$("first").onclick=()=>jump(tracks[0].active.findIndex((x,i)=>x||tracks[1].active[i]));
+$("shown").onclick=()=>jump(tracks[0].grid.findIndex((x,i)=>x[1]||tracks[1].grid[i][1]));
+$("left").onclick=()=>jump(Math.max(0,k-1));$("right").onclick=()=>jump(k+1);
+sel.onchange=change;seek.oninput=()=>jump(+seek.value);
+canvas.onclick=e=>jump(Math.round((size-1)*e.offsetX/canvas.clientWidth));
+for(const id of ["wide","pair"])$(id).onclick=()=>{model=id;change()};
+$("rate").onchange=stop;
+$("play").onclick=()=>{
+ if(playing)return stop();if(k===size-1)show(0);playing=true;$("play").textContent="暫停";
+ let base=k,t=performance.now();
+ function frame(now){if(!playing)return;const goal=base+Math.floor((now-t)*.03*Number($("rate").value));if(goal>k)show(goal);if(k>=size-1)return stop();handle=requestAnimationFrame(frame)}
+ handle=requestAnimationFrame(frame)
+};
+change()
+</script></html>

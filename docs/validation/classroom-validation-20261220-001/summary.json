@@ -1,0 +1,26 @@
+{
+  "cases": 23,
+  "counts": {
+    "fall_fall": 15,
+    "normal_normal": 8
+  },
+  "totals": {
+    "events": 23,
+    "visible_samples": 281,
+    "rgb": 3373,
+    "samples": 3377,
+    "features": 2363,
+    "track_windows": 2917,
+    "valid_endpoints": 2287,
+    "scheduled": 2710,
+    "seconds": 132.666674
+  },
+  "aggregate_fps": 25.425,
+  "min_fps": 16.506,
+  "max_fps": 36.344,
+  "old_files_unchanged": 5683,
+  "matching_reference_artifacts": 115,
+  "evidence": "real_end_to_end",
+  "retrained": false,
+  "new_test_evaluation": false
+}

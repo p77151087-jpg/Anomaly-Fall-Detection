@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'">
+<title>骨架同影格對照 · UR-FALL</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a131e;color:#e9f2f9;font:16px/1.6 'Microsoft JhengHei',system-ui,sans-serif}main{width:min(1680px,96vw);margin:auto;padding:22px 0 38px}
+header,nav,.row,.sub,.legend,.control{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{justify-content:space-between}
+h1{font-size:clamp(21px,2vw,32px);margin:1px 0 10px;letter-spacing:.02em}h2{font-size:17px;margin:0 0 8px}
+small,.hint,.legend,.sub{color:#adc1d1;font-size:14px}.tag{font:bold 12px ui-monospace,monospace;letter-spacing:.15em;color:#7cddc9}
+button,select,a{font:inherit;color:inherit;cursor:pointer;background:#182939;border:1px solid #30465a;border-radius:7px;padding:6px 14px;text-decoration:none}
+button:hover,a:hover,button:focus-visible,select:focus-visible{border-color:#65d6c2}button.active,#play{background:#8fe9d3;color:#062221;font-weight:bold;border-color:transparent}
+button:disabled{opacity:.45;cursor:default}.group{display:flex;gap:7px;align-items:center;flex-wrap:wrap}nav{margin-bottom:12px;justify-content:space-between}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 10px}
+article,.note,.data{background:#111f2e;border:1px solid #25394a;border-radius:10px;overflow:hidden}
+article .row,.sub{padding:8px 12px;justify-content:space-between}.sub{min-height:40px;font-variant-numeric:tabular-nums}
+canvas{display:block;width:100%;height:auto;background:#0a121c}
+#frame{color:#95e8d3;font-weight:bold}#track{flex:1;min-width:170px;accent-color:#75e3c9}#play{min-width:80px}
+#lm{font-size:15px;font-variant-numeric:tabular-nums}.legend{margin:7px 0}.legend span{white-space:nowrap}
+label,input{cursor:pointer}input{accent-color:#78e0c7}
+#jump button{padding:3px 11px;font-size:14px}.note,.data{padding:12px 16px;margin-top:12px}
+b,.hi{color:#94ead8}.amber{color:#ffcd76}.pink{color:#fd93ce}.blue{color:#81bdff}
+table{border-collapse:collapse;font-size:14px;width:100%;font-variant-numeric:tabular-nums}td,th{padding:5px 8px;text-align:right;border-bottom:1px solid #2a3b49}th{color:#adc1d1}
+td:first-child,th:first-child{text-align:left}tr.sel{background:#20364a}a{font-size:14px;padding:4px 9px}#note{margin-top:5px}
+.data{overflow:auto}.foot{margin:16px 0}.label{font-weight:700}.active-status{color:#93e7d4}.faint{color:#f5c06c}
+@media(max-width:950px){.cols{gap:4px}.sub{font-size:12px;padding:4px}.row{font-size:14px}main{width:98vw}article .row{padding:6px}.legend{font-size:13px}}
+@media(max-width:650px){.cols{grid-template-columns:1fr}main{width:94vw}.control{gap:5px}button,select{padding:5px 9px}}
+</style></head>
+<body><main>
+<header><div><div class="tag">UR-FALL　/　VALIDATION　·　CAM 0</div><h1>同一影格，兩套骨架流程</h1></div><div class="group"><a href="comparison.mp4">三欄對照影片</a><a href="../clips.csv">統計 CSV</a><a href="../human.csv">人工點位 CSV</a></div></header>
+<nav><div class="group" id="clips"></div><div class="group"><label for="mode">繪圖</label><select id="mode">
+<option value="strict">兩邊套用課堂品質</option><option value="inspect">標出低信心點</option><option value="upstream">兩邊套用 Sample 畫法</option></select></div></nav>
+<div class="row" style="justify-content:space-between"><div id="lm"></div><div id="jump" class="group"></div></div>
+<div class="cols">
+<article><div class="row"><strong>原始影格</strong><small>640 × 480</small></div><canvas width="640" height="480" id="raw"></canvas><div class="sub" id="rs"></div></article>
+<article><div class="row"><strong>現行 AlphaPose</strong><small>原圖 · 256 × 192</small></div><canvas width="640" height="480" id="current"></canvas><div class="sub" id="cs"></div></article>
+<article><div class="row"><strong>Sample 還原</strong><small>補邊圖 · 224 × 160</small></div><canvas width="640" height="480" id="sample"></canvas><div class="sub" id="ss"></div></article>
+</div>
+<div class="control"><button id="play">播放</button><button id="prev" aria-label="前一幀">◀</button><button id="next" aria-label="下一幀">▶</button><input type="range" min="1" max="100" value="47" id="track" aria-label="原始影格"><select id="speed" aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25" selected>0.25×</option></select>
+<label><input type="checkbox" id="boxes" checked> 顯示框</label><label><input type="checkbox" id="human" checked> 人工點</label></div>
+<div class="legend"><span class="amber">黃框　YOLO 偵測（左）</span><span class="blue">藍框　追蹤提案（中、右）</span><span class="pink">粉紅圈　人工可見錯點修正位置</span><span id="key"></span></div>
+<section class="note"><div class="group"><b id="frame"></b><span id="ep"></span></div><div id="note"></div><div class="hint" id="hint"></div></section>
+<section class="data"><h2>同一品質規則下的結果</h2>
+<table><thead><tr><th>影片</th><th>原始幀</th><th>良好幀　現行 → 還原</th><th>合法窗　現行 → 還原</th><th>排程窗</th><th>淨變化</th></tr></thead><tbody id="table"></tbody></table>
+<div class="hint" style="margin-top:10px">良好幀要求 13 點中至少 9 點信心 ≥ 0.2。合法窗要求同軌 30 個連續樣本中至少 24 個良好。抽樣只取當下或過去，可能重複或跳過原影格。點數與窗口皆為品質診斷，未計算跌倒成績。</div></section>
+<div class="foot hint">只讀本機對照。主畫面使用原圖座標，縮放補邊後的點已映回原圖。Sample 依附件預設及同源上游還原，無法核實同學當時的實際權重。按 ← → 逐幀或空白鍵播放。</div>
+</main><script src="data.js"></script>
+<script>
+const $=id=>document.getElementById(id), clips=study.clips;
+const names=Object.keys(clips), arms=['current','sample'];
+let sid=names[0],i=0,token=0,playing=false,tm=0;
+function button(root,name,task){const b=document.createElement('button');b.textContent=name;b.onclick=task;$(root).append(b);return b}
+function pause(){playing=false;clearTimeout(tm);$('play').textContent='播放'}
+function seek(n,stop=true){if(stop)pause();i=Math.max(0,Math.min(clips[sid].rows.length-1,n));render()}
+function choose(s){pause();sid=s;const c=clips[s];$('track').max=c.rows.length;
+ [...$('clips').children].forEach(x=>x.classList.toggle('active',x.textContent===s));
+ [...$('table').children].forEach(x=>x.classList.toggle('sel',x.dataset.s===s));
+ $('jump').replaceChildren();button('jump','從頭看',()=>{seek(0);toggle()});for(const f of c.marks)button('jump','第 '+f+' 幀',()=>seek(f-1));
+ seek(c.marks[0]-1)}
+function circle(g,p,r,color,fill=true){g.beginPath();g.arc(p[0],p[1],r,0,Math.PI*2);g.lineWidth=2.4;g.strokeStyle=fill?'#071220':color;g.fillStyle=color;if(fill)g.fill();g.stroke()}
+function rgb(c){return 'rgb('+c.join(',')+')'}
+function paint(g,pts,mode){
+ const up=mode==='upstream',strict=mode==='strict';
+ const clear=pts.filter(p=>p[2]>=.2).length;
+ if(strict&&clear<9)return;
+ if(up)pts=[...pts,pts[1].map((x,j)=>(x+pts[2][j])/2)];
+ const show=pts.map(([x,y,c])=>x>=0&&x<640&&y>=0&&y<480&&(strict?c>=.2:c>.05));
+ const lines=up?study.sampleEdges:study.edges;
+ g.lineCap='round';g.lineJoin='round';
+ function dots(){pts.forEach((p,j)=>{if(show[j])circle(g,p,up?4.8:4.6,up?rgb(study.colors[j]):p[2]<.2?'#ffb74a':(j===1||j===2)?'#fff7ad':'white')})}
+ if(up)dots();
+ lines.forEach(([a,b],j)=>{if(!show[a]||!show[b])return;const dim=pts[a][2]<.2||pts[b][2]<.2;
+ const color=up?rgb(study.lines[j]):dim?'#ffb74a':'#52f9cf';
+ g.beginPath();g.moveTo(pts[a][0],pts[a][1]);g.lineTo(pts[b][0],pts[b][1]);
+ if(!up){g.strokeStyle='#081725';g.lineWidth=6;g.stroke()}
+ g.lineWidth=up?Math.floor(pts[a][2]+pts[b][2]+1)*1.67:3;g.strokeStyle=color;g.stroke()});
+ if(!up)dots()}
+function rect(g,box,c){const [x,y,x1,y1]=box;g.setLineDash([8,4]);for(const [w,col] of [[4,'#0a1021'],[2,c]]){g.strokeStyle=col;g.lineWidth=w;g.strokeRect(x,y,x1-x,y1-y)}g.setLineDash([])}
+function endpoint(r){if(!r.tick.length)return '此原幀未被 30 Hz 選取';return r.tick.map(t=>'取樣 '+t[0]+'　'+t[1]+' / '+t[2]).join('　·　')}
+function render(){
+ clearTimeout(tm);const z=++token,c=clips[sid],r=c.rows[i],mode=$('mode').value,im=new Image();
+ $('track').value=i+1;$('prev').disabled=i===0;$('next').disabled=i===c.rows.length-1;
+ im.onload=()=>{if(z!==token)return;
+ for(const k of ['raw',...arms]){const g=$(k).getContext('2d');g.drawImage(im,0,0);
+ if($('boxes').checked)for(const box of (k==='raw'?r.det:r[k].proposals))rect(g,box,k==='raw'?'#ffcc56':'#62afff');
+ if(k!=='raw'&&r[k].pts.length)paint(g,r[k].pts,mode);
+ if($('human').checked)for(const p of r.human){circle(g,p,8,'#091220',false);circle(g,p,6,'#ff64c1',false)}}
+ $('lm').textContent=sid+'　原幀 '+r.fid+' / '+c.rows.length+'　·　'+(r.ms/1000).toFixed(3)+' 秒';
+ $('rs').textContent='偵測框 '+r.det.length+' 個　·　有框也可能抓到背景';
+ for(const k of arms){const a=r[k],el=$(k==='current'?'cs':'ss');
+ el.textContent=a.status+'　·　達標 '+a.clear+'/13　·　畫內 '+a.visible;
+ el.className='sub '+(a.clear>=9?'active-status':'faint')}
+ $('frame').textContent='窗口　現行 / 還原';$('ep').textContent=endpoint(r);
+ $('note').textContent=c.notes[r.fid]||c.message;
+ $('hint').textContent=mode==='strict'?'同一套課堂門檻。整幀不合格就不畫骨架，超出畫面或低信心的關節個別隱藏。':mode==='inspect'?'橘色為信心 > 0.05 且 < 0.2 的點或連線。只供檢查，未調整正式品質判定。':'沿用上游連線、顏色、信心 > 0.05 與派生肩中點，在原圖上重畫。超界點隱藏，未加整幀品質限制。';
+ $('key').textContent=mode==='strict'?'綠線　通過課堂門檻':mode==='inspect'?'橘線　含低信心點':'彩線　上游繪圖規則';
+ document.body.dataset.position=sid+'-'+r.fid+'-'+mode;
+ if(playing){if(i===c.rows.length-1)pause();else tm=setTimeout(()=>seek(i+1,false),(c.rows[i+1].ms-r.ms)/Number($('speed').value))}};
+ im.onerror=()=>{pause();$('lm').textContent='影格讀取失敗，請保留 frames 資料夾'};im.src='frames/'+sid+'-'+r.fid+'.jpg'}
+function toggle(){if(playing){pause();return}playing=true;$('play').textContent='暫停';seek(i===clips[sid].rows.length-1?0:i,false)}
+$('play').onclick=toggle;$('prev').onclick=()=>seek(i-1);$('next').onclick=()=>seek(i+1);
+$('track').oninput=()=>seek(+$('track').value-1);
+for(const k of ['mode','boxes','human','speed'])$(k).onchange=render;
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT'].includes(e.target.tagName))return;if(e.key===' '&&e.target.tagName==='BUTTON')return;
+ if(['ArrowLeft','ArrowRight',' '].includes(e.key)){e.preventDefault();if(e.key===' ')toggle();else seek(i+(e.key==='ArrowRight'?1:-1))}});
+for(const s of names){button('clips',s,()=>choose(s));const c=clips[s],tr=document.createElement('tr');tr.dataset.s=s;
+ for(const val of [s,c.rows.length,c.good.join(' → '),c.valid.join(' → '),c.total,(c.valid[1]>c.valid[0]?'+':'')+(c.valid[1]-c.valid[0])]){const td=document.createElement('td');td.textContent=val;tr.append(td)}$('table').append(tr)}
+const totalRow=document.createElement('tr');
+const sum=fn=>Object.values(clips).reduce((x,c)=>x+fn(c),0);
+for(const val of ['合計',sum(c=>c.rows.length),[0,1].map(j=>sum(c=>c.good[j])).join(' → '),[0,1].map(j=>sum(c=>c.valid[j])).join(' → '),sum(c=>c.total),'+'+sum(c=>c.valid[1]-c.valid[0])]){const td=document.createElement('td');td.textContent=val;td.style.color='#94ead8';td.style.fontWeight='bold';totalRow.append(td)}
+$('table').append(totalRow);
+choose(names[0]);
+</script></body></html>

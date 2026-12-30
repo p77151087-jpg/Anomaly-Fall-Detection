@@ -1,0 +1,31 @@
+Watch these two people. Both of them move down pretty fast.|The person on the left falls forward.|On the right, he just squats and gets back up.|If you're watching this in real time, when would you sound the alarm?
+
+We started with seventy videos from the U R Fall dataset.|We split them into groups before cutting them into windows.|For training, we used just twenty-four clips of everyday activities.|Validation and testing each had eight normal clips and fifteen falls.
+
+We track thirteen joints and rescale the skeleton, keeping its proportions.|Then we slide a thirty-frame window forward, one frame at a time.|A graph network gives us five hundred and twelve features.|The harder they are to reconstruct, the higher the anomaly score.
+
+Just twenty-four videos gave us over thirty-six hundred overlapping windows.|We trained for thirty-four epochs.|Follow the orange line. That's the error on normal validation clips.|It bottoms out at epoch twenty-four, so that's the model we kept.
+
+Could a different model catch the fall we missed?|We tried shorter windows, a one-class classifier, denoising and sequence reconstruction.|Our wide autoencoder got twenty-two of twenty-three clips right.|All five approaches missed the same fall.
+
+Here it is. Watch what happens to his shoulders as he falls forward.|The autoencoder never raised an alert.|Some joints were off, but we still had twenty-three usable windows.|Even after we corrected six misplaced points, the model missed the fall.
+
+Normalizing a pose might hide how far the whole body moves.|Look at these two frames. Some leg joints are hard to track.|But see how both shoulders drop together?|So we kept the autoencoder and added a rule to measure that drop.
+
+What happens when somebody's just moving around?|This clip helped us set the threshold, so we know it's a close call.|The lowest of three consecutive scores lands right on the threshold.|It has to go above it. That's why there's no alert here.
+
+With both signals, we got all twenty-three validation clips right.|We then froze the model and the thresholds.|On the same test videos, we went from eighteen correct decisions to twenty-two.|We caught five more falls, but we also got one false alarm.
+
+Watch him fall forward, straight toward the camera.|Even the highest score from the autoencoder stays below the threshold.|The shoulders trigger an alert just two point four seconds in.|A moment later he's partly out of view, and tracking gets harder.
+
+Here, he leans forward and reaches for the floor.|In this one, his upper body drops quickly.|By the chair, one hand may already be on the floor.|And here, he faces away and falls to the side.
+
+Now for the only false alarm on the test set.|He bends his knees, reaches down, then stands back up.|The warning only flashes for two time steps. It's easy to miss.|Watch the replay. He's just squatting.
+
+Why did a squat set it off? Both shoulders drop together, just like they can in a fall.|The lowest of the three scores cleared the threshold by about two millionths.|And the last two samples used the same pair of video frames.|We counted it as a false alarm and left the threshold alone.
+
+Let's look at the ten falls that both versions caught.|Nine had earlier alerts, with a median gain of about a third of a second.|But the number of alerts also went up, from eleven to twenty-seven.|A single fall can trigger several warnings.
+
+All fifteen test videos of falls triggered an alert.|That doesn't tell us whether the warning came before the person hit the ground.|We've seen this test set before, and some people may appear in more than one video.|We still need fresh data from other settings.
+
+So, a fall or a squat? With the shoulder rule, our test accuracy reached ninety-five point six five percent.|We detected all fifteen falls.|One of the eight normal clips set off a false alarm.|The next question is how to tell a deliberate squat from a loss of balance.

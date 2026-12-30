@@ -1,0 +1,53 @@
+{
+  "eligible_windows": 9,
+  "n_models": 2,
+  "groups": {
+    "all": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "head_torso": [
+      0,
+      1,
+      2,
+      7,
+      8,
+      13
+    ],
+    "arms": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "legs": [
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "diagnostic_rows": 2088,
+  "strict_stgcn": {
+    "strict": true,
+    "key_conversion": null,
+    "sha256": "1cac9a6da99d5d67da8ab58ee7633c5e923d85fba668673f028792819750a149"
+  },
+  "unaltered_512_exact": true,
+  "motion_batch_max_abs": 0.0,
+  "mse_control_max_abs": 0.0,
+  "evaluated_perturbed_events": false,
+  "changed_cache": false
+}

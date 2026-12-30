@@ -1,0 +1,47 @@
+{
+  "frame_count": 9000,
+  "fps": 30,
+  "duration_seconds": 300.0,
+  "resolution": [
+    1600,
+    900
+  ],
+  "burned_caption_frames": 8038,
+  "case_frames_against_grid_and_band": 2790,
+  "largest_status_channel_error": 12.0,
+  "chapters": 16,
+  "decoded_seconds": 300.0106666666667,
+  "min_speech_correlation": 0.9751469575346394,
+  "subtitle_cues": 64,
+  "minimum_caption_size_px": 39,
+  "english_rendered_strings_checked": 1889,
+  "peak_dbfs": -1.195963740348816,
+  "alert_indices_at_original_speed": {
+    "fall-19": [
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+    ],
+    "fall-27": [
+      72,
+      73,
+      77
+    ],
+    "adl-14": [
+      167,
+      168
+    ],
+    "adl-35": []
+  },
+  "english_sha256": "b2a14526be107bcd0254a014c4f6a3bb6a87d65025eb7c7bd1f93ab7bbbd2983",
+  "previous_movie_sha256": "cfc29514007d5e04fe218e3b7fdae7dd581bde39e2516eb1cb19e035d49cbaf4",
+  "same_case_ids_source_times_states_scores_and_visibility": true,
+  "new_training": false,
+  "new_inference": false,
+  "new_test_run": false,
+  "published": false
+}

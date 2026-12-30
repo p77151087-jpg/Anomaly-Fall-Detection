@@ -1,0 +1,19 @@
+{
+  "clips": 92,
+  "raw": 13492,
+  "frames": 13508,
+  "windows": 11502,
+  "valid": 9228,
+  "features": 9540,
+  "events": 76,
+  "visible": 1044,
+  "six_previous": 6,
+  "maximum_error": {
+    "cpu_abs": 1.9073486328125e-06,
+    "old_wide_raw": 0,
+    "old_wide_k3": 0,
+    "old_shoulder_raw": 6.802891105994746e-08,
+    "old_shoulder_k3": 4.1812568463139854e-08,
+    "old_combined_k3_ratio": 1.92948014898775e-07
+  }
+}

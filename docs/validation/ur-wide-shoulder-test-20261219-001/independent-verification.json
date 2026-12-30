@@ -1,0 +1,38 @@
+{
+  "verified": true,
+  "test_forward_passes_in_verifier": 0,
+  "videos": 23,
+  "windows": 2814,
+  "events": 27,
+  "display_grid": 3298,
+  "wide_2x3": [
+    [
+      8,
+      0,
+      0
+    ],
+    [
+      5,
+      10,
+      0
+    ]
+  ],
+  "combined_2x3": [
+    [
+      7,
+      1,
+      0
+    ],
+    [
+      0,
+      15,
+      0
+    ]
+  ],
+  "max_wide_score_delta": 0,
+  "changed_wide_window_states": 0,
+  "changed_wide_predictions_or_first_times": [],
+  "same_wide_event_intervals_and_reasons": true,
+  "source_hashes": 270,
+  "output_hashes": 32
+}
